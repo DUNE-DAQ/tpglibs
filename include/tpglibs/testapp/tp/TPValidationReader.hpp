@@ -8,8 +8,8 @@
  * received with this code.
  */
 
-#ifndef TPGLIBS_TESTAPP_TPVALIDATIONREADER_HPP_
-#define TPGLIBS_TESTAPP_TPVALIDATIONREADER_HPP_
+#ifndef TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_TP_TPVALIDATIONREADER_HPP_
+#define TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_TP_TPVALIDATIONREADER_HPP_
 
 #include "tpglibs/testapp/common/BinaryFileValidator.hpp"
 #include "trgdataformats/TriggerPrimitive.hpp"
@@ -108,5 +108,5 @@ class TPValidationReader {
 } // namespace testapp
 } // namespace tpglibs
 
-#endif // TPGLIBS_TESTAPP_TPVALIDATIONREADER_HPP_
+#endif  // TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_TP_TPVALIDATIONREADER_HPP_
 

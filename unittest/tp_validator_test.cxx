@@ -15,6 +15,7 @@
 #include <vector>
 #include <cstdint>
 #include <limits>
+#include <string>
 
 using tpglibs::unittest::create_test_tp;
 

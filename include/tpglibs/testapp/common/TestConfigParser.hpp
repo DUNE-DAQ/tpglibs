@@ -8,12 +8,13 @@
  * received with this code.
  */
 
-#ifndef TPGLIBS_TESTAPP_TESTCONFIGPARSER_HPP_
-#define TPGLIBS_TESTAPP_TESTCONFIGPARSER_HPP_
+#ifndef TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_COMMON_TESTCONFIGPARSER_HPP_
+#define TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_COMMON_TESTCONFIGPARSER_HPP_
 
 #include <nlohmann/json.hpp>
 #include "trgdataformats/Types.hpp"
 #include <string>
+#include <utility>
 #include <vector>
 #include <cstdint>
 
@@ -154,5 +155,5 @@ class TestConfigParser {
 } // namespace testapp
 } // namespace tpglibs
 
-#endif // TPGLIBS_TESTAPP_TESTCONFIGPARSER_HPP_
+#endif  // TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_COMMON_TESTCONFIGPARSER_HPP_
 

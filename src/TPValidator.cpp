@@ -9,8 +9,10 @@
 #include "tpglibs/testapp/tp/TPValidator.hpp"
 #include <algorithm>
 #include <sstream>
+#include <string>
 #include <limits>
 #include <tuple>
+#include <vector>
 
 namespace tpglibs {
 namespace testapp {

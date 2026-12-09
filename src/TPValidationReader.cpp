@@ -12,6 +12,8 @@
 #include <fstream>
 #include <stdexcept>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace tpglibs {
 namespace testapp {

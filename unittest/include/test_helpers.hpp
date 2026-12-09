@@ -8,8 +8,8 @@
  * received with this code.
  */
 
-#ifndef TPGLIBS_UNITTEST_TEST_HELPERS_HPP_
-#define TPGLIBS_UNITTEST_TEST_HELPERS_HPP_
+#ifndef TPGLIBS_UNITTEST_INCLUDE_TEST_HELPERS_HPP_
+#define TPGLIBS_UNITTEST_INCLUDE_TEST_HELPERS_HPP_
 
 #include "trgdataformats/TriggerPrimitive.hpp"
 #include <fstream>
@@ -120,5 +120,5 @@ inline dunedaq::trgdataformats::TriggerPrimitive create_test_tp(int64_t time_sta
 } // namespace unittest
 } // namespace tpglibs
 
-#endif // TPGLIBS_UNITTEST_TEST_HELPERS_HPP_
+#endif  // TPGLIBS_UNITTEST_INCLUDE_TEST_HELPERS_HPP_
 

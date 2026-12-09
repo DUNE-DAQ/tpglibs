@@ -9,6 +9,7 @@
 #include "tpglibs/testapp/frame/DummyFrameAdapter.hpp"
 #include <cstring>
 #include <iostream>
+#include <memory>
 #include <span>
 
 namespace tpglibs {

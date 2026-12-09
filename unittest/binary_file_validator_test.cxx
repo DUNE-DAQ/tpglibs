@@ -13,6 +13,7 @@
 #include <boost/test/unit_test.hpp>
 #include <array>
 #include <sstream>
+#include <string>
 #include <vector>
 #include <cstring>
 

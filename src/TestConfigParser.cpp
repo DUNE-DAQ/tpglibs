@@ -8,6 +8,8 @@
 
 #include "tpglibs/testapp/common/TestConfigParser.hpp"
 #include <algorithm>
+#include <limits>
+#include <string>
 
 namespace tpglibs {
 namespace testapp {

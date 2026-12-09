@@ -8,8 +8,8 @@
  * received with this code.
  */
 
-#ifndef TPGLIBS_TESTAPP_DUMMYFRAMEADAPTER_HPP_
-#define TPGLIBS_TESTAPP_DUMMYFRAMEADAPTER_HPP_
+#ifndef TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_FRAME_DUMMYFRAMEADAPTER_HPP_
+#define TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_FRAME_DUMMYFRAMEADAPTER_HPP_
 
 #include "tpglibs/testapp/frame/FrameReader.hpp"
 #include <cstdint>
@@ -136,7 +136,7 @@ class DummyFrameAdapter {
 } // namespace testapp
 } // namespace tpglibs
 
-#endif // TPGLIBS_TESTAPP_DUMMYFRAMEADAPTER_HPP_
+#endif  // TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_FRAME_DUMMYFRAMEADAPTER_HPP_
 
 
 

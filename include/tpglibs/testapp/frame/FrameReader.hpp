@@ -8,14 +8,15 @@
  * received with this code.
  */
 
-#ifndef TPGLIBS_TESTAPP_FRAMEREADER_HPP_
-#define TPGLIBS_TESTAPP_FRAMEREADER_HPP_
+#ifndef TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_FRAME_FRAMEREADER_HPP_
+#define TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_FRAME_FRAMEREADER_HPP_
 
 #include "tpglibs/testapp/common/BinaryFileValidator.hpp"
 #include "tpglibs/testapp/reader/BinarySignalReader.hpp"
 #include <cstdint>
 #include <vector>
 #include <string>
+#include <utility>
 
 namespace tpglibs {
 namespace testapp {
@@ -161,5 +162,5 @@ class FrameReader {
 } // namespace testapp
 } // namespace tpglibs
 
-#endif // TPGLIBS_TESTAPP_FRAMEREADER_HPP_
+#endif  // TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_FRAME_FRAMEREADER_HPP_
 

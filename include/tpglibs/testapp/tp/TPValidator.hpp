@@ -8,8 +8,8 @@
  * received with this code.
  */
 
-#ifndef TPGLIBS_TESTAPP_TPVALIDATOR_HPP_
-#define TPGLIBS_TESTAPP_TPVALIDATOR_HPP_
+#ifndef TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_TP_TPVALIDATOR_HPP_
+#define TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_TP_TPVALIDATOR_HPP_
 
 #include "trgdataformats/TriggerPrimitive.hpp"
 #include <cstdint>
@@ -83,5 +83,5 @@ class TPValidator {
 } // namespace testapp
 } // namespace tpglibs
 
-#endif // TPGLIBS_TESTAPP_TPVALIDATOR_HPP_
+#endif  // TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_TP_TPVALIDATOR_HPP_
 
