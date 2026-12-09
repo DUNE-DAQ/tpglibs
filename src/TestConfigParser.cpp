@@ -13,21 +13,21 @@
 
 namespace tpglibs::testapp {
 
-bool TestConfigParser::parse_processor_config(const nlohmann::json& config,
-                                              ProcessorTestConfig& result,
-                                              std::string& error) {
+bool
+TestConfigParser::parse_processor_config(const nlohmann::json& config, ProcessorTestConfig& result, std::string& error)
+{
   // Validate test_config section
   if (!validate_required_object(config, "test_config", error)) {
     return false;
   }
   const auto& test_config = config["test_config"];
-  
+
   // Validate processor_name
   if (!validate_required_string(test_config, "processor_name", error)) {
     return false;
   }
   result.processor_name = test_config["processor_name"].get<std::string>();
-  
+
   // Validate samples_per_time_step
   if (!validate_required_integer(test_config, "samples_per_time_step", error)) {
     return false;
@@ -37,7 +37,7 @@ bool TestConfigParser::parse_processor_config(const nlohmann::json& config,
     error = "test_config.samples_per_time_step must be a positive integer";
     return false;
   }
-  
+
   // Parse validation_steps (optional)
   result.validation_steps.clear();
   if (test_config.contains("validation_steps")) {
@@ -58,7 +58,7 @@ bool TestConfigParser::parse_processor_config(const nlohmann::json& config,
       result.validation_steps.push_back(step_value);
     }
   }
-  
+
   // Parse max_steps (optional, but required if validation_steps is empty)
   if (test_config.contains("max_steps")) {
     if (!test_config["max_steps"].is_number_integer()) {
@@ -82,18 +82,20 @@ bool TestConfigParser::parse_processor_config(const nlohmann::json& config,
     }
     result.max_steps = derived_max + 1;
   }
-  
+
   // Validate processor_config section
   if (!validate_required_object(config, "processor_config", error)) {
     return false;
   }
   result.processor_config = config["processor_config"];
-  
+
   return true;
 }
 
 namespace {
-bool parse_frame_selection(const nlohmann::json& test_config, TPGeneratorTestConfig& result, std::string& error) {
+bool
+parse_frame_selection(const nlohmann::json& test_config, TPGeneratorTestConfig& result, std::string& error)
+{
   // Parse validation_frames (optional)
   if (test_config.contains("validation_frames")) {
     if (!test_config["validation_frames"].is_array()) {
@@ -145,22 +147,24 @@ bool parse_frame_selection(const nlohmann::json& test_config, TPGeneratorTestCon
 }
 } // namespace ""
 
-bool TestConfigParser::parse_tpgenerator_config(const nlohmann::json& config,
-                                                 TPGeneratorTestConfig& result,
-                                                 std::string& error) {
+bool
+TestConfigParser::parse_tpgenerator_config(const nlohmann::json& config,
+                                           TPGeneratorTestConfig& result,
+                                           std::string& error)
+{
   // Initialize defaults
   result.sample_tick_difference = 1.0f;
-  result.sot_minima = {1, 1, 1};
+  result.sot_minima = { 1, 1, 1 };
   result.validation_frames.clear();
-  result.max_frames = -1;  // -1 means not set
+  result.max_frames = -1; // -1 means not set
   result.processor_configs.clear();
   result.channel_plane_mappings.clear();
-  
+
   // Parse processor_configs (required, non-empty)
   if (!validate_required_array(config, "processor_configs", error)) {
     return false;
   }
-  
+
   for (const auto& proc_config : config["processor_configs"]) {
     if (!proc_config.is_object()) {
       error = "Each element in processor_configs must be an object";
@@ -174,12 +178,12 @@ bool TestConfigParser::parse_tpgenerator_config(const nlohmann::json& config,
     }
     result.processor_configs.emplace_back(proc_config["processor_name"].get<std::string>(), proc_config["config"]);
   }
-  
+
   // Parse channel_plane_mappings (required, non-empty)
   if (!validate_required_array(config, "channel_plane_mappings", error)) {
     return false;
   }
-  
+
   for (const auto& mapping : config["channel_plane_mappings"]) {
     if (!mapping.is_array() || mapping.size() != 2) {
       error = "Each channel_plane_mapping must be an array of 2 elements [channel, plane]";
@@ -203,7 +207,7 @@ bool TestConfigParser::parse_tpgenerator_config(const nlohmann::json& config,
     }
     result.channel_plane_mappings.emplace_back(channel, plane);
   }
-  
+
   // Parse test_config (optional, but if present validate structure)
   if (config.contains("test_config")) {
     if (!config["test_config"].is_object()) {
@@ -211,7 +215,7 @@ bool TestConfigParser::parse_tpgenerator_config(const nlohmann::json& config,
       return false;
     }
     const auto& test_config = config["test_config"];
-    
+
     // Parse sample_tick_difference (optional, default 1.0)
     if (test_config.contains("sample_tick_difference")) {
       if (!test_config["sample_tick_difference"].is_number()) {
@@ -224,7 +228,7 @@ bool TestConfigParser::parse_tpgenerator_config(const nlohmann::json& config,
         return false;
       }
     }
-    
+
     // Parse sot_minima (optional, default [1,1,1])
     if (test_config.contains("sot_minima")) {
       if (!test_config["sot_minima"].is_array()) {
@@ -238,27 +242,27 @@ bool TestConfigParser::parse_tpgenerator_config(const nlohmann::json& config,
           return false;
         }
         int64_t int_val = val.get<int64_t>();
-        if (int_val < 0 || int_val > std::numeric_limits<uint16_t>::max()) {  // NOLINT(build/unsigned)
+        if (int_val < 0 || int_val > std::numeric_limits<uint16_t>::max()) { // NOLINT(build/unsigned)
           error = "test_config.sot_minima must contain non-negative integers within uint16_t range";
           return false;
         }
-        result.sot_minima.push_back(static_cast<uint16_t>(int_val));  // NOLINT(build/unsigned)
+        result.sot_minima.push_back(static_cast<uint16_t>(int_val)); // NOLINT(build/unsigned)
       }
       if (result.sot_minima.empty()) {
         error = "test_config.sot_minima cannot be empty";
         return false;
       }
     }
-    
+
     return parse_frame_selection(test_config, result, error);
   }
-  
+
   return true;
 }
 
-bool TestConfigParser::validate_required_object(const nlohmann::json& obj,
-                                                 const std::string& field_name,
-                                                 std::string& error) {
+bool
+TestConfigParser::validate_required_object(const nlohmann::json& obj, const std::string& field_name, std::string& error)
+{
   if (!obj.contains(field_name)) {
     error = "Missing " + field_name + " in config";
     return false;
@@ -270,9 +274,9 @@ bool TestConfigParser::validate_required_object(const nlohmann::json& obj,
   return true;
 }
 
-bool TestConfigParser::validate_required_string(const nlohmann::json& obj,
-                                                 const std::string& field_name,
-                                                 std::string& error) {
+bool
+TestConfigParser::validate_required_string(const nlohmann::json& obj, const std::string& field_name, std::string& error)
+{
   if (!obj.contains(field_name)) {
     error = "Missing " + field_name + " field";
     return false;
@@ -284,9 +288,11 @@ bool TestConfigParser::validate_required_string(const nlohmann::json& obj,
   return true;
 }
 
-bool TestConfigParser::validate_required_integer(const nlohmann::json& obj,
-                                                  const std::string& field_name,
-                                                  std::string& error) {
+bool
+TestConfigParser::validate_required_integer(const nlohmann::json& obj,
+                                            const std::string& field_name,
+                                            std::string& error)
+{
   if (!obj.contains(field_name)) {
     error = "Missing " + field_name + " field";
     return false;
@@ -298,9 +304,9 @@ bool TestConfigParser::validate_required_integer(const nlohmann::json& obj,
   return true;
 }
 
-bool TestConfigParser::validate_required_array(const nlohmann::json& obj,
-                                                const std::string& field_name,
-                                                std::string& error) {
+bool
+TestConfigParser::validate_required_array(const nlohmann::json& obj, const std::string& field_name, std::string& error)
+{
   if (!obj.contains(field_name)) {
     error = "Missing " + field_name + " in config";
     return false;
@@ -317,4 +323,3 @@ bool TestConfigParser::validate_required_array(const nlohmann::json& obj,
 }
 
 } // namespace tpglibs::testapp
-

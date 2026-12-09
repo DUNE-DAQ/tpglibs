@@ -12,24 +12,29 @@
 #define TPGLIBS_UNITTEST_INCLUDE_TEST_HELPERS_HPP_
 
 #include "trgdataformats/TriggerPrimitive.hpp"
+#include <cstdint>
 #include <fstream>
 #include <span>
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
 #include <vector>
-#include <cstdint>
 
 namespace tpglibs::unittest {
 
 template<class T>
-void write_values(std::ostream& stream, std::span<const T> values) {
+void
+write_values(std::ostream& stream, std::span<const T> values)
+{
   static_assert(std::is_trivially_copyable_v<T>);
-  stream.write(reinterpret_cast<const char*>(values.data()), static_cast<std::streamsize>(values.size_bytes())); // NOLINT
+  stream.write(reinterpret_cast<const char*>(values.data()),
+               static_cast<std::streamsize>(values.size_bytes())); // NOLINT
 }
 
 template<class T>
-void write_value(std::ostream& stream, const T& value) {
+void
+write_value(std::ostream& stream, const T& value)
+{
   write_values(stream, std::span{ &value, 1 });
 }
 
@@ -37,10 +42,12 @@ void write_value(std::ostream& stream, const T& value) {
  * @brief Write binary file header (magic, version, reserved)
  * @param file Output file stream
  */
-inline void write_file_header(std::ofstream& file) {
-  uint32_t magic = 0x54504754;  // "TPGT"  // NOLINT(build/unsigned)
-  uint32_t version = 0x010004;  // 1.0.4  // NOLINT(build/unsigned)
-  uint32_t reserved = 0x00000000;  // NOLINT(build/unsigned)
+inline void
+write_file_header(std::ofstream& file)
+{
+  uint32_t magic = 0x54504754;    // "TPGT"  // NOLINT(build/unsigned)
+  uint32_t version = 0x010004;    // 1.0.4  // NOLINT(build/unsigned)
+  uint32_t reserved = 0x00000000; // NOLINT(build/unsigned)
   write_value(file, magic);
   write_value(file, version);
   write_value(file, reserved);
@@ -52,9 +59,11 @@ inline void write_file_header(std::ofstream& file) {
  * @param timestamp Frame timestamp (8 bytes)
  * @param data Frame data as vector of uint8_t
  */
-inline void write_frame(std::ofstream& file, 
-                        uint64_t timestamp,  // NOLINT(build/unsigned)
-                        const std::vector<uint8_t>& data) {  // NOLINT(build/unsigned)
+inline void
+write_frame(std::ofstream& file,
+            uint64_t timestamp, // NOLINT(build/unsigned)
+            const std::vector<uint8_t>& data)
+{ // NOLINT(build/unsigned)
   write_value(file, timestamp);
   write_values(file, std::span{ data });
 }
@@ -65,9 +74,11 @@ inline void write_frame(std::ofstream& file,
  * @param timestamp Frame timestamp (8 bytes)
  * @param data Frame data as vector of int16_t
  */
-inline void write_frame(std::ofstream& file, 
-                        uint64_t timestamp,  // NOLINT(build/unsigned)
-                        const std::vector<int16_t>& data) {
+inline void
+write_frame(std::ofstream& file,
+            uint64_t timestamp, // NOLINT(build/unsigned)
+            const std::vector<int16_t>& data)
+{
   write_value(file, timestamp);
   write_values(file, std::span{ data });
 }
@@ -78,16 +89,18 @@ inline void write_frame(std::ofstream& file,
  * @param frame_index Frame index this TP set belongs to
  * @param tps Vector of TriggerPrimitive objects
  */
-inline void write_tp_record(std::ofstream& file, 
-                            uint32_t frame_index,  // NOLINT(build/unsigned)
-                            const std::vector<dunedaq::trgdataformats::TriggerPrimitive>& tps) {
-  if (!std::in_range<uint32_t>(tps.size())) {  // NOLINT(build/unsigned)
+inline void
+write_tp_record(std::ofstream& file,
+                uint32_t frame_index, // NOLINT(build/unsigned)
+                const std::vector<dunedaq::trgdataformats::TriggerPrimitive>& tps)
+{
+  if (!std::in_range<uint32_t>(tps.size())) { // NOLINT(build/unsigned)
     throw std::length_error("TP count exceeds the validation record field");
   }
-  const auto num_tps = static_cast<uint32_t>(tps.size());  // NOLINT(build/unsigned)
+  const auto num_tps = static_cast<uint32_t>(tps.size()); // NOLINT(build/unsigned)
   write_value(file, frame_index);
   write_value(file, num_tps);
-  
+
   if (!tps.empty()) {
     write_values(file, std::span{ tps });
   }
@@ -101,10 +114,12 @@ inline void write_tp_record(std::ofstream& file,
  * @param samples_over_threshold Number of samples over threshold
  * @return TriggerPrimitive with specified values
  */
-inline dunedaq::trgdataformats::TriggerPrimitive create_test_tp(int64_t time_start,
-                                                                 uint32_t channel,  // NOLINT(build/unsigned)
-                                                                 int16_t adc_peak,
-                                                                 uint16_t samples_over_threshold) {  // NOLINT(build/unsigned)
+inline dunedaq::trgdataformats::TriggerPrimitive
+create_test_tp(int64_t time_start,
+               uint32_t channel, // NOLINT(build/unsigned)
+               int16_t adc_peak,
+               uint16_t samples_over_threshold)
+{ // NOLINT(build/unsigned)
   dunedaq::trgdataformats::TriggerPrimitive tp;
   tp.time_start = time_start;
   tp.channel = channel;
@@ -118,5 +133,4 @@ inline dunedaq::trgdataformats::TriggerPrimitive create_test_tp(int64_t time_sta
 
 } // namespace tpglibs::unittest
 
-#endif  // TPGLIBS_UNITTEST_INCLUDE_TEST_HELPERS_HPP_
-
+#endif // TPGLIBS_UNITTEST_INCLUDE_TEST_HELPERS_HPP_

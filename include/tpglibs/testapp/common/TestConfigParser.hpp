@@ -13,35 +13,39 @@
 
 #include "trgdataformats/Types.hpp"
 
+#include <cstdint>
 #include <nlohmann/json.hpp>
 #include <string>
 #include <utility>
 #include <vector>
-#include <cstdint>
 
 namespace tpglibs::testapp {
 
 /**
  * @brief Parsed test configuration for processor test application
  */
-struct ProcessorTestConfig {
-  std::string processor_name;              ///< Processor class name (required)
-  int samples_per_time_step;                ///< Number of samples per time step (required)
-  std::vector<int> validation_steps;       ///< Step indices to validate (optional, empty if not provided)
-  int max_steps;                            ///< Maximum steps to process (required, derived from validation_steps if not provided)
-  nlohmann::json processor_config;          ///< Processor-specific configuration (required)
+struct ProcessorTestConfig
+{
+  std::string processor_name;        ///< Processor class name (required)
+  int samples_per_time_step;         ///< Number of samples per time step (required)
+  std::vector<int> validation_steps; ///< Step indices to validate (optional, empty if not provided)
+  int max_steps; ///< Maximum steps to process (required, derived from validation_steps if not provided)
+  nlohmann::json processor_config; ///< Processor-specific configuration (required)
 };
 
 /**
  * @brief Parsed test configuration for TPGenerator test application
  */
-struct TPGeneratorTestConfig {
-  std::vector<std::pair<std::string, nlohmann::json>> processor_configs;  ///< Processor configs (required, non-empty)
-  std::vector<std::pair<dunedaq::trgdataformats::channel_t, int16_t>> channel_plane_mappings;  ///< Channel-plane mappings (required, non-empty)
-  float sample_tick_difference;                                           ///< Sample tick difference (default: 1.0)
-  std::vector<uint16_t> sot_minima;                                       ///< Samples over threshold minima per plane (default: [1,1,1])  // NOLINT(build/unsigned)
-  std::vector<int> validation_frames;                                     ///< Frame indices to validate (optional, empty if not provided)
-  int max_frames;                                                          ///< Maximum frames to process (optional, derived from validation_frames if not provided)
+struct TPGeneratorTestConfig
+{
+  std::vector<std::pair<std::string, nlohmann::json>> processor_configs; ///< Processor configs (required, non-empty)
+  std::vector<std::pair<dunedaq::trgdataformats::channel_t, int16_t>>
+    channel_plane_mappings;     ///< Channel-plane mappings (required, non-empty)
+  float sample_tick_difference; ///< Sample tick difference (default: 1.0)
+  std::vector<uint16_t>
+    sot_minima; ///< Samples over threshold minima per plane (default: [1,1,1])  // NOLINT(build/unsigned)
+  std::vector<int> validation_frames; ///< Frame indices to validate (optional, empty if not provided)
+  int max_frames; ///< Maximum frames to process (optional, derived from validation_frames if not provided)
 };
 
 /**
@@ -50,8 +54,9 @@ struct TPGeneratorTestConfig {
  * Parses and validates JSON configuration files. Uses bool + error string
  * for error reporting (no exceptions) for clear error messages.
  */
-class TestConfigParser {
- public:
+class TestConfigParser
+{
+public:
   /**
    * @brief Parse processor test configuration
    *
@@ -71,9 +76,7 @@ class TestConfigParser {
    * @param[out] error Error message if parsing fails (only valid if function returns false)
    * @return true if parsing succeeded, false otherwise
    */
-  static bool parse_processor_config(const nlohmann::json& config,
-                                     ProcessorTestConfig& result,
-                                     std::string& error);
+  static bool parse_processor_config(const nlohmann::json& config, ProcessorTestConfig& result, std::string& error);
 
   /**
    * @brief Parse TPGenerator test configuration
@@ -102,11 +105,9 @@ class TestConfigParser {
    * @param[out] error Error message if parsing fails (only valid if function returns false)
    * @return true if parsing succeeded, false otherwise
    */
-  static bool parse_tpgenerator_config(const nlohmann::json& config,
-                                       TPGeneratorTestConfig& result,
-                                       std::string& error);
+  static bool parse_tpgenerator_config(const nlohmann::json& config, TPGeneratorTestConfig& result, std::string& error);
 
- private:
+private:
   /**
    * @brief Validate that JSON value is a required object field
    * @param obj JSON object
@@ -114,10 +115,8 @@ class TestConfigParser {
    * @param[out] error Error message if validation fails
    * @return true if field exists and is an object, false otherwise
    */
-  static bool validate_required_object(const nlohmann::json& obj,
-                                       const std::string& field_name,
-                                       std::string& error);
-  
+  static bool validate_required_object(const nlohmann::json& obj, const std::string& field_name, std::string& error);
+
   /**
    * @brief Validate that JSON value is a required string field
    * @param obj JSON object
@@ -125,10 +124,8 @@ class TestConfigParser {
    * @param[out] error Error message if validation fails
    * @return true if field exists and is a string, false otherwise
    */
-  static bool validate_required_string(const nlohmann::json& obj,
-                                        const std::string& field_name,
-                                        std::string& error);
-  
+  static bool validate_required_string(const nlohmann::json& obj, const std::string& field_name, std::string& error);
+
   /**
    * @brief Validate that JSON value is a required integer field
    * @param obj JSON object
@@ -136,10 +133,8 @@ class TestConfigParser {
    * @param[out] error Error message if validation fails
    * @return true if field exists and is an integer, false otherwise
    */
-  static bool validate_required_integer(const nlohmann::json& obj,
-                                         const std::string& field_name,
-                                         std::string& error);
-  
+  static bool validate_required_integer(const nlohmann::json& obj, const std::string& field_name, std::string& error);
+
   /**
    * @brief Validate that JSON value is a required non-empty array field
    * @param obj JSON object
@@ -147,12 +142,9 @@ class TestConfigParser {
    * @param[out] error Error message if validation fails
    * @return true if field exists, is an array, and is non-empty, false otherwise
    */
-  static bool validate_required_array(const nlohmann::json& obj,
-                                      const std::string& field_name,
-                                      std::string& error);
+  static bool validate_required_array(const nlohmann::json& obj, const std::string& field_name, std::string& error);
 };
 
 } // namespace tpglibs::testapp
 
-#endif  // TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_COMMON_TESTCONFIGPARSER_HPP_
-
+#endif // TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_COMMON_TESTCONFIGPARSER_HPP_

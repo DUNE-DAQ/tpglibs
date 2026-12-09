@@ -13,18 +13,19 @@
 
 #include "trgdataformats/TriggerPrimitive.hpp"
 #include <cstdint>
-#include <vector>
 #include <string>
+#include <vector>
 
 namespace tpglibs::testapp {
 
 /**
  * @brief Result of TP validation
  */
-struct TPValidationResult {
-  bool matches;                    ///< True if TPs match exactly
-  size_t first_mismatch_index;     ///< Index of first mismatch (SIZE_MAX if matches)
-  std::string mismatch_reason;     ///< Description of mismatch
+struct TPValidationResult
+{
+  bool matches;                ///< True if TPs match exactly
+  size_t first_mismatch_index; ///< Index of first mismatch (SIZE_MAX if matches)
+  std::string mismatch_reason; ///< Description of mismatch
 };
 
 /**
@@ -34,8 +35,9 @@ struct TPValidationResult {
  * using the same key (time_start, channel, samples_over_threshold) before
  * comparing to ensure deterministic results.
  */
-class TPValidator {
- public:
+class TPValidator
+{
+public:
   /**
    * @brief Validate two TP vectors
    *
@@ -46,10 +48,9 @@ class TPValidator {
    * @param actual Actual TPs (from TPGenerator)
    * @return TPValidationResult with match status and first mismatch details
    */
-  static TPValidationResult validate(
-      const std::vector<dunedaq::trgdataformats::TriggerPrimitive>& expected,
-      const std::vector<dunedaq::trgdataformats::TriggerPrimitive>& actual);
-  
+  static TPValidationResult validate(const std::vector<dunedaq::trgdataformats::TriggerPrimitive>& expected,
+                                     const std::vector<dunedaq::trgdataformats::TriggerPrimitive>& actual);
+
   /**
    * @brief Format TP for error messages
    * @param tp TriggerPrimitive to format
@@ -57,7 +58,7 @@ class TPValidator {
    */
   static std::string format_tp(const dunedaq::trgdataformats::TriggerPrimitive& tp);
 
- private:
+private:
   /**
    * @brief Sort TPs for deterministic comparison
    *
@@ -67,19 +68,17 @@ class TPValidator {
    * @param tps Vector of TPs to sort (modified in place)
    */
   static void sort_tps(std::vector<dunedaq::trgdataformats::TriggerPrimitive>& tps);
-  
+
   /**
    * @brief Compare two TPs field-by-field
    * @param expected Expected TP
    * @param actual Actual TP
    * @return Empty string if match, otherwise description of first mismatch
    */
-  static std::string compare(
-      const dunedaq::trgdataformats::TriggerPrimitive& expected,
-      const dunedaq::trgdataformats::TriggerPrimitive& actual);
+  static std::string compare(const dunedaq::trgdataformats::TriggerPrimitive& expected,
+                             const dunedaq::trgdataformats::TriggerPrimitive& actual);
 };
 
 } // namespace tpglibs::testapp
 
-#endif  // TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_TP_TPVALIDATOR_HPP_
-
+#endif // TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_TP_TPVALIDATOR_HPP_

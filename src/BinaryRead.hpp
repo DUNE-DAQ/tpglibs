@@ -25,4 +25,4 @@ read_binary(std::istream& stream, std::span<T> values)
 
 } // namespace tpglibs::testapp
 
-#endif  // TPGLIBS_SRC_BINARYREAD_HPP_
+#endif // TPGLIBS_SRC_BINARYREAD_HPP_

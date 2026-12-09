@@ -23,10 +23,11 @@ namespace tpglibs::testapp {
  *
  * Layout is fixed to 12 bytes (magic, version, reserved).
  */
-struct BinaryFileHeader {
-  uint32_t magic_number;  // NOLINT(build/unsigned)
-  uint32_t version;  // NOLINT(build/unsigned)
-  uint32_t reserved;  // NOLINT(build/unsigned)
+struct BinaryFileHeader
+{
+  uint32_t magic_number; // NOLINT(build/unsigned)
+  uint32_t version;      // NOLINT(build/unsigned)
+  uint32_t reserved;     // NOLINT(build/unsigned)
 };
 
 /**
@@ -35,10 +36,11 @@ struct BinaryFileHeader {
  * Provides helpers to validate headers read from streams or in-memory buffers.
  * Uses bool + error string for clear, non-exception error reporting.
  */
-class BinaryFileValidator {
- public:
-  static constexpr uint32_t s_magic_number = 0x54504754;  ///< "TPGT"  // NOLINT(build/unsigned)
-  static constexpr uint32_t s_version = 0x010004;         ///< 1.0.4 in hex  // NOLINT(build/unsigned)
+class BinaryFileValidator
+{
+public:
+  static constexpr uint32_t s_magic_number = 0x54504754; ///< "TPGT"  // NOLINT(build/unsigned)
+  static constexpr uint32_t s_version = 0x010004;        ///< 1.0.4 in hex  // NOLINT(build/unsigned)
   static constexpr size_t s_header_size = sizeof(BinaryFileHeader);
 
   /**
@@ -51,9 +53,7 @@ class BinaryFileValidator {
    * @param[out] error Error message if validation fails.
    * @return true if header is valid, false otherwise.
    */
-  static bool validate_stream(std::istream& stream,
-                              BinaryFileHeader& header,
-                              std::string& error);
+  static bool validate_stream(std::istream& stream, BinaryFileHeader& header, std::string& error);
 
   /**
    * @brief Validate a binary file header that already resides in memory.
@@ -64,7 +64,7 @@ class BinaryFileValidator {
    * @param[out] error Error message if validation fails.
    * @return true if header is valid, false otherwise.
    */
-  static bool validate_buffer(const uint8_t* data,  // NOLINT(build/unsigned)
+  static bool validate_buffer(const uint8_t* data, // NOLINT(build/unsigned)
                               size_t size,
                               BinaryFileHeader& header,
                               std::string& error);
@@ -79,16 +79,12 @@ class BinaryFileValidator {
    * @param[out] error Error message if validation fails (includes file I/O errors).
    * @return true if header is valid, false otherwise.
    */
-  static bool validate_file(const std::string& filepath,
-                            BinaryFileHeader& header,
-                            std::string& error);
+  static bool validate_file(const std::string& filepath, BinaryFileHeader& header, std::string& error);
 
- private:
-  static bool validate_header_fields(const BinaryFileHeader& header,
-                                     std::string& error);
+private:
+  static bool validate_header_fields(const BinaryFileHeader& header, std::string& error);
 };
 
 } // namespace tpglibs::testapp
 
-#endif  // TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_COMMON_BINARYFILEVALIDATOR_HPP_
-
+#endif // TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_COMMON_BINARYFILEVALIDATOR_HPP_
