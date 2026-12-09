@@ -100,8 +100,8 @@ BOOST_AUTO_TEST_CASE(TestReadMultipleFrames)
   constexpr size_t frame_data_size = 64 * 256 * sizeof(int16_t);
   for (int i = 0; i < 3; ++i) {
     uint64_t timestamp = 1000 + i; // NOLINT(build/unsigned)
-    std::vector<uint8_t> frame_data(frame_data_size,
-                                    static_cast<uint8_t>(i)); // Different data per frame  // NOLINT(build/unsigned)
+    // Different data per frame
+    std::vector<uint8_t> frame_data(frame_data_size, static_cast<uint8_t>(i)); // NOLINT(build/unsigned)
     write_frame(temp_file, timestamp, frame_data);
   }
 
@@ -172,8 +172,9 @@ BOOST_AUTO_TEST_CASE(TestErrorIncompleteFrame)
   write_value(temp_file, timestamp);
   // Write only partial data instead of expected 32,768 bytes
   constexpr size_t expected_data_size = 64 * 256 * sizeof(int16_t);
+  // NOLINTNEXTLINE(build/unsigned)
   const std::vector<uint8_t> partial_data(expected_data_size / 2,
-                                          0xAA); // Half the expected size  // NOLINT(build/unsigned)
+                                          0xAA); // Half the expected size
   write_values(temp_file, std::span{ partial_data });
 
   temp_file.close();

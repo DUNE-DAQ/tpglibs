@@ -48,14 +48,14 @@ struct RawFrameView
    * @brief Get pointer to frame header (first 8 bytes)
    * @warning Returns nullptr if frame is invalid (bytes.size() < 8)
    */
-  const uint8_t* header() const
-  { // NOLINT(build/unsigned)
+  const uint8_t* header() const // NOLINT(build/unsigned)
+  {
     return (bytes.size() >= k_frame_header_size) ? bytes.data() : nullptr;
   }
 
   /// Payload after the timestamp. A truncated header yields an empty span.
-  std::span<const uint8_t> payload() const
-  { // NOLINT(build/unsigned)
+  std::span<const uint8_t> payload() const // NOLINT(build/unsigned)
+  {
     if (!is_valid()) {
       return {};
     }
@@ -66,8 +66,8 @@ struct RawFrameView
    * @brief Get pointer to frame data (bytes after header)
    * @warning Returns nullptr if frame is invalid (bytes.size() < 8)
    */
-  const uint8_t* data() const
-  { // NOLINT(build/unsigned)
+  const uint8_t* data() const // NOLINT(build/unsigned)
+  {
     return payload().data();
   }
 

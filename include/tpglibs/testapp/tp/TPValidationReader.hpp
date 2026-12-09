@@ -89,8 +89,8 @@ private:
   static constexpr size_t s_TP_COUNT_SIZE = sizeof(uint32_t);    // NOLINT(build/unsigned)
 
   // Index: frame_index -> TPs
-  std::unordered_map<uint32_t, std::vector<dunedaq::trgdataformats::TriggerPrimitive>>
-    m_index; // NOLINT(build/unsigned)
+  // NOLINTNEXTLINE(build/unsigned)
+  std::unordered_map<uint32_t, std::vector<dunedaq::trgdataformats::TriggerPrimitive>> m_index;
 
   /**
    * @brief Validate file header (magic number and version)

@@ -49,8 +49,8 @@ DUMMY_FRAME_STRUCT::get_adc(size_t channel, size_t time_sample) const
   const auto word_index = channel / 4;
   const auto channel_in_word = channel % 4;
   const size_t word_offset = time_sample * s_words_per_time_sample + word_index;
-  const auto value_bits = static_cast<uint16_t>((adc_words.storage.at(word_offset) >> (channel_in_word * 16)) &
-                                                0xFFFF); // NOLINT(build/unsigned)
+  // NOLINTNEXTLINE(build/unsigned)
+  const auto value_bits = static_cast<uint16_t>((adc_words.storage.at(word_offset) >> (channel_in_word * 16)) & 0xFFFF);
   return static_cast<int16_t>(value_bits);
 }
 
@@ -73,8 +73,9 @@ DUMMY_FRAME_STRUCT::set_adc(size_t channel, size_t time_sample, int16_t value)
   uint64_t& packed_word = adc_words.storage.at(word_offset); // NOLINT(build/unsigned)
 
   const uint64_t mask = ~(static_cast<uint64_t>(0xFFFF) << (channel_in_word * 16)); // NOLINT(build/unsigned)
-  packed_word = (packed_word & mask) | (static_cast<uint64_t>(static_cast<uint16_t>(clamped_value))
-                                        << (channel_in_word * 16)); // NOLINT(build/unsigned)
+  packed_word =
+    (packed_word & mask) | (static_cast<uint64_t>(static_cast<uint16_t>(clamped_value)) // NOLINT(build/unsigned)
+                            << (channel_in_word * 16));
 }
 
 std::unique_ptr<DUMMY_FRAME_STRUCT>
@@ -132,8 +133,8 @@ DummyFrameAdapter::create_frame(const RawFrameView& frame_view)
                      first_clamp_original,
                      first_clamp_clamped);
     if (clamp_count > 1) {
-      std::cerr << "  ... and " << (clamp_count - 1) << " more value(s) clamped in this frame."
-                << std::endl; // NOLINT(runtime/output_format)
+      // NOLINTNEXTLINE(runtime/output_format)
+      std::cerr << "  ... and " << (clamp_count - 1) << " more value(s) clamped in this frame." << std::endl;
     }
   }
 

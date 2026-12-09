@@ -25,8 +25,8 @@ namespace {
 std::string
 make_header_buffer(uint32_t magic = BinaryFileValidator::s_magic_number, // NOLINT(build/unsigned)
                    uint32_t version = BinaryFileValidator::s_version,    // NOLINT(build/unsigned)
-                   uint32_t reserved = 0x00000000)
-{ // NOLINT(build/unsigned)
+                   uint32_t reserved = 0x00000000)                       // NOLINT(build/unsigned)
+{
   BinaryFileHeader header{ magic, version, reserved };
   std::string buffer(BinaryFileValidator::s_header_size, '\0');
   std::memcpy(buffer.data(), &header, sizeof(BinaryFileHeader));

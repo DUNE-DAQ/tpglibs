@@ -72,8 +72,8 @@ print_usage(const char* program_name)
   std::cerr << "Usage: " << program_name // NOLINT(runtime/output_format)
             << " [--validate-config] <input_frames_file> <config_file> <validation_file>" << std::endl;
   std::cerr << "Options:" << std::endl; // NOLINT(runtime/output_format)
-  std::cerr << "  --validate-config    Only validate config file, do not run TPGenerator"
-            << std::endl;                  // NOLINT(runtime/output_format)
+  // NOLINTNEXTLINE(runtime/output_format)
+  std::cerr << "  --validate-config    Only validate config file, do not run TPGenerator" << std::endl;
   std::cerr << "Example: " << program_name // NOLINT(runtime/output_format)
             << " frames.bin config.json validation.val" << std::endl;
   std::cerr << "Example: " << program_name // NOLINT(runtime/output_format)
@@ -127,8 +127,8 @@ load_config(const std::string& config_file)
   try {
     config_stream >> config;
   } catch (const nlohmann::json::parse_error& e) {
-    std::cerr << "ERROR: Failed to parse config file (JSON syntax error): " << config_file
-              << std::endl;                                                           // NOLINT(runtime/output_format)
+    // NOLINTNEXTLINE(runtime/output_format)
+    std::cerr << "ERROR: Failed to parse config file (JSON syntax error): " << config_file << std::endl;
     std::cerr << "  Parse error at byte " << e.byte << ": " << e.what() << std::endl; // NOLINT(runtime/output_format)
     return std::nullopt;
   } catch (const std::exception& e) {
@@ -187,17 +187,17 @@ print_config_summary(const tpglibs::testapp::TPGeneratorTestConfig& config)
   std::cout << "Parsed configuration:" << std::endl;                                    // NOLINT(runtime/output_format)
   std::cout << "  Processor configs: " << config.processor_configs.size() << std::endl; // NOLINT(runtime/output_format)
   for (size_t i = 0; i < config.processor_configs.size(); ++i) {
-    std::cout << "    [" << i << "] " << config.processor_configs[i].first
-              << std::endl; // NOLINT(runtime/output_format)
+    // NOLINTNEXTLINE(runtime/output_format)
+    std::cout << "    [" << i << "] " << config.processor_configs[i].first << std::endl;
   }
-  std::cout << "  Channel-plane mappings: " << config.channel_plane_mappings.size()
-            << std::endl; // NOLINT(runtime/output_format)
-  std::cout << "  Sample tick difference: " << config.sample_tick_difference
-            << std::endl; // NOLINT(runtime/output_format)
-  std::cout << "  SOT minima: [" << format_vector(config.sot_minima) << "]"
-            << std::endl; // NOLINT(runtime/output_format)
-  std::cout << "  Validation frames: " << format_vector(config.validation_frames)
-            << std::endl;        // NOLINT(runtime/output_format)
+  // NOLINTNEXTLINE(runtime/output_format)
+  std::cout << "  Channel-plane mappings: " << config.channel_plane_mappings.size() << std::endl;
+  // NOLINTNEXTLINE(runtime/output_format)
+  std::cout << "  Sample tick difference: " << config.sample_tick_difference << std::endl;
+  // NOLINTNEXTLINE(runtime/output_format)
+  std::cout << "  SOT minima: [" << format_vector(config.sot_minima) << "]" << std::endl;
+  // NOLINTNEXTLINE(runtime/output_format)
+  std::cout << "  Validation frames: " << format_vector(config.validation_frames) << std::endl;
   std::cout << "  Max frames: "; // NOLINT(runtime/output_format)
   if (config.max_frames > 0) {
     std::cout << config.max_frames << std::endl; // NOLINT(runtime/output_format)
@@ -214,8 +214,8 @@ bool
 validate_channel_mappings(const tpglibs::testapp::TPGeneratorTestConfig& config)
 {
   if (config.channel_plane_mappings.size() != FrameConstants::NUM_CHANNELS) {
-    std::cerr << "ERROR: channel_plane_mappings size ("
-              << config.channel_plane_mappings.size() // NOLINT(runtime/output_format)
+    // NOLINTNEXTLINE(runtime/output_format)
+    std::cerr << "ERROR: channel_plane_mappings size (" << config.channel_plane_mappings.size()
               << ") does not match expected num_channels (" << FrameConstants::NUM_CHANNELS << ")" << std::endl;
     return false;
   }
@@ -235,10 +235,10 @@ validate_max_frames_consistency(const tpglibs::testapp::TPGeneratorTestConfig& c
     if (config.max_frames <= max_validation_frame) {
       std::cerr << "ERROR: max_frames (" << config.max_frames // NOLINT(runtime/output_format)
                 << ") must be greater than the largest validation frame (" << max_validation_frame << ")" << std::endl;
-      std::cerr << "  Validation frames: [" << format_vector(config.validation_frames) << "]"
-                << std::endl; // NOLINT(runtime/output_format)
-      std::cerr << "  This ensures all validation frames will be processed"
-                << std::endl; // NOLINT(runtime/output_format)
+      // NOLINTNEXTLINE(runtime/output_format)
+      std::cerr << "  Validation frames: [" << format_vector(config.validation_frames) << "]" << std::endl;
+      // NOLINTNEXTLINE(runtime/output_format)
+      std::cerr << "  This ensures all validation frames will be processed" << std::endl;
       return false;
     }
   }
@@ -284,8 +284,8 @@ configure_tpgenerator(const tpglibs::testapp::TPGeneratorTestConfig& config)
   } catch (const std::exception& e) {
     std::cerr << "ERROR: Failed to configure TPGenerator: " << e.what() << std::endl; // NOLINT(runtime/output_format)
     // assume nothing wrong with TPGenerator itself, then must be something wrong with the config
-    std::cerr << "  Check processor_configs and channel_plane_mappings in config file"
-              << std::endl; // NOLINT(runtime/output_format)
+    // NOLINTNEXTLINE(runtime/output_format)
+    std::cerr << "  Check processor_configs and channel_plane_mappings in config file" << std::endl;
     return std::nullopt;
   }
   return tpg;
@@ -301,8 +301,8 @@ print_processing_start(const tpglibs::testapp::TPGeneratorTestConfig& config)
   std::cout << "Channels: " << FrameConstants::NUM_CHANNELS       // NOLINT(runtime/output_format)
             << ", Time samples: " << FrameConstants::NUM_TIME_SAMPLES << std::endl;
   if (!config.validation_frames.empty()) {
-    std::cout << "Validation frames: " << format_vector(config.validation_frames, "")
-              << std::endl; // NOLINT(runtime/output_format)
+    // NOLINTNEXTLINE(runtime/output_format)
+    std::cout << "Validation frames: " << format_vector(config.validation_frames, "") << std::endl;
   } else {
     std::cout << "No validation frames specified - processing only" << std::endl; // NOLINT(runtime/output_format)
   }
@@ -322,8 +322,8 @@ process_frame(tpglibs::TPGenerator& tpg, const tpglibs::testapp::RawFrameView& f
   // Convert to DUMMY_FRAME_STRUCT
   auto frame = tpglibs::testapp::DummyFrameAdapter::create_frame(frame_view);
   if (!frame) {
-    std::cerr << "ERROR: Failed to convert frame at index " << frame_index
-              << std::endl;                                                            // NOLINT(runtime/output_format)
+    // NOLINTNEXTLINE(runtime/output_format)
+    std::cerr << "ERROR: Failed to convert frame at index " << frame_index << std::endl;
     std::cerr << "  Frame size: " << frame_view.bytes.size() << " bytes" << std::endl; // NOLINT(runtime/output_format)
     std::cerr << "  Expected: " << FrameConstants::EXPECTED_FRAME_SIZE                 // NOLINT(runtime/output_format)
               << " bytes (header + data)" << std::endl;
@@ -338,11 +338,11 @@ process_frame(tpglibs::TPGenerator& tpg, const tpglibs::testapp::RawFrameView& f
     // call the TPGenerator
     return tpg(frame.get());
   } catch (const std::exception& e) {
-    std::cerr << "ERROR: TPGenerator processing failed at frame " << frame_index
-              << std::endl;                                // NOLINT(runtime/output_format)
+    // NOLINTNEXTLINE(runtime/output_format)
+    std::cerr << "ERROR: TPGenerator processing failed at frame " << frame_index << std::endl;
     std::cerr << "  Exception: " << e.what() << std::endl; // NOLINT(runtime/output_format)
-    std::cerr << "  This may indicate a problem with processor configuration or frame data"
-              << std::endl; // NOLINT(runtime/output_format)
+    // NOLINTNEXTLINE(runtime/output_format)
+    std::cerr << "  This may indicate a problem with processor configuration or frame data" << std::endl;
     return std::nullopt;
   }
 }
@@ -364,8 +364,8 @@ validate_tps(size_t frame_index,
     std::cout << "Validation FAILED for frame " << frame_index << std::endl; // NOLINT(runtime/output_format)
     std::cout << "  " << validation.mismatch_reason << std::endl;            // NOLINT(runtime/output_format)
     if (validation.first_mismatch_index != std::numeric_limits<size_t>::max()) {
-      std::cout << "  First mismatch at TP index " << validation.first_mismatch_index
-                << std::endl; // NOLINT(runtime/output_format)
+      // NOLINTNEXTLINE(runtime/output_format)
+      std::cout << "  First mismatch at TP index " << validation.first_mismatch_index << std::endl;
       if (validation.first_mismatch_index < expected_tps.size()) {
         std::cout << "  Expected: " // NOLINT(runtime/output_format)
                   << tpglibs::testapp::TPValidator::format_tp(expected_tps[validation.first_mismatch_index])
@@ -416,8 +416,8 @@ process_frames(tpglibs::TPGenerator& tpg,
     }
     if (status == tpglibs::testapp::FrameReadStatus::kError) {
       std::cerr << "ERROR: Failed to read frame at index " << frame_index << std::endl; // NOLINT(runtime/output_format)
-      std::cerr << "  Possible causes: corrupted frame data, unexpected file size, or I/O error"
-                << std::endl; // NOLINT(runtime/output_format)
+      // NOLINTNEXTLINE(runtime/output_format)
+      std::cerr << "  Possible causes: corrupted frame data, unexpected file size, or I/O error" << std::endl;
       return ExitCode::FILE_ERROR;
     }
 
@@ -446,8 +446,8 @@ process_frames(tpglibs::TPGenerator& tpg,
     std::cout << "Validation results: " << (all_passed ? "PASS" : "FAIL") << std::endl; // NOLINT(runtime/output_format)
     return all_passed ? ExitCode::SUCCESS : ExitCode::VALIDATION_FAILED;
   } else {
-    std::cout << "Validation: Not performed (no validation_frames specified)"
-              << std::endl; // NOLINT(runtime/output_format)
+    // NOLINTNEXTLINE(runtime/output_format)
+    std::cout << "Validation: Not performed (no validation_frames specified)" << std::endl;
     return ExitCode::SUCCESS;
   }
 }

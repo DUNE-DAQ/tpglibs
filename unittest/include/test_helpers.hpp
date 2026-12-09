@@ -27,8 +27,8 @@ void
 write_values(std::ostream& stream, std::span<const T> values)
 {
   static_assert(std::is_trivially_copyable_v<T>);
-  stream.write(reinterpret_cast<const char*>(values.data()),
-               static_cast<std::streamsize>(values.size_bytes())); // NOLINT
+  // NOLINTNEXTLINE
+  stream.write(reinterpret_cast<const char*>(values.data()), static_cast<std::streamsize>(values.size_bytes()));
 }
 
 template<class T>
@@ -61,9 +61,9 @@ write_file_header(std::ofstream& file)
  */
 inline void
 write_frame(std::ofstream& file,
-            uint64_t timestamp, // NOLINT(build/unsigned)
-            const std::vector<uint8_t>& data)
-{ // NOLINT(build/unsigned)
+            uint64_t timestamp,               // NOLINT(build/unsigned)
+            const std::vector<uint8_t>& data) // NOLINT(build/unsigned)
+{
   write_value(file, timestamp);
   write_values(file, std::span{ data });
 }
@@ -118,8 +118,8 @@ inline dunedaq::trgdataformats::TriggerPrimitive
 create_test_tp(int64_t time_start,
                uint32_t channel, // NOLINT(build/unsigned)
                int16_t adc_peak,
-               uint16_t samples_over_threshold)
-{ // NOLINT(build/unsigned)
+               uint16_t samples_over_threshold) // NOLINT(build/unsigned)
+{
   dunedaq::trgdataformats::TriggerPrimitive tp;
   tp.time_start = time_start;
   tp.channel = channel;

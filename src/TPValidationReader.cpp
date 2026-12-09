@@ -109,8 +109,8 @@ TPValidationReader::build_index(std::ifstream& file)
 }
 
 std::vector<dunedaq::trgdataformats::TriggerPrimitive>
-TPValidationReader::get_tps_for_frame(uint32_t frame_index) const
-{ // NOLINT(build/unsigned)
+TPValidationReader::get_tps_for_frame(uint32_t frame_index) const // NOLINT(build/unsigned)
+{
   auto it = m_index.find(frame_index);
   if (it != m_index.end()) {
     return it->second; // Return copy of TPs
@@ -118,9 +118,9 @@ TPValidationReader::get_tps_for_frame(uint32_t frame_index) const
   return std::vector<dunedaq::trgdataformats::TriggerPrimitive>(); // Empty vector if not found
 }
 
-std::vector<uint32_t>
+std::vector<uint32_t> // NOLINT(build/unsigned)
 TPValidationReader::get_validation_frames() const
-{                               // NOLINT(build/unsigned)
+{
   std::vector<uint32_t> frames; // NOLINT(build/unsigned)
   frames.reserve(m_index.size());
   for (const auto& pair : m_index) {
@@ -130,8 +130,8 @@ TPValidationReader::get_validation_frames() const
 }
 
 bool
-TPValidationReader::has_frame(uint32_t frame_index) const
-{ // NOLINT(build/unsigned)
+TPValidationReader::has_frame(uint32_t frame_index) const // NOLINT(build/unsigned)
+{
   return m_index.find(frame_index) != m_index.end();
 }
 

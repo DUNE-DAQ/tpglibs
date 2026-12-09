@@ -42,8 +42,8 @@ struct TPGeneratorTestConfig
   std::vector<std::pair<dunedaq::trgdataformats::channel_t, int16_t>>
     channel_plane_mappings;     ///< Channel-plane mappings (required, non-empty)
   float sample_tick_difference; ///< Sample tick difference (default: 1.0)
-  std::vector<uint16_t>
-    sot_minima; ///< Samples over threshold minima per plane (default: [1,1,1])  // NOLINT(build/unsigned)
+  // NOLINTNEXTLINE(build/unsigned)
+  std::vector<uint16_t> sot_minima;   ///< Samples over threshold minima per plane (default: [1,1,1])
   std::vector<int> validation_frames; ///< Frame indices to validate (optional, empty if not provided)
   int max_frames; ///< Maximum frames to process (optional, derived from validation_frames if not provided)
 };
