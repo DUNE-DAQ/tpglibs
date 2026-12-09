@@ -18,8 +18,7 @@
 #include <array>
 #include <span>
 
-namespace tpglibs {
-namespace testapp {
+namespace tpglibs::testapp {
 
 /**
  * @brief Dummy frame structure for test applications
@@ -133,8 +132,7 @@ class DummyFrameAdapter {
   static constexpr size_t FRAME_HEADER_SIZE = 8;  // 8 bytes timestamp
 };
 
-} // namespace testapp
-} // namespace tpglibs
+} // namespace tpglibs::testapp
 
 #endif  // TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_FRAME_DUMMYFRAMEADAPTER_HPP_
 

@@ -11,15 +11,15 @@
 #ifndef TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_COMMON_TESTCONFIGPARSER_HPP_
 #define TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_COMMON_TESTCONFIGPARSER_HPP_
 
-#include <nlohmann/json.hpp>
 #include "trgdataformats/Types.hpp"
+
+#include <nlohmann/json.hpp>
 #include <string>
 #include <utility>
 #include <vector>
 #include <cstdint>
 
-namespace tpglibs {
-namespace testapp {
+namespace tpglibs::testapp {
 
 /**
  * @brief Parsed test configuration for processor test application
@@ -152,8 +152,7 @@ class TestConfigParser {
                                       std::string& error);
 };
 
-} // namespace testapp
-} // namespace tpglibs
+} // namespace tpglibs::testapp
 
 #endif  // TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_COMMON_TESTCONFIGPARSER_HPP_
 

@@ -16,8 +16,7 @@
 #include <vector>
 #include <string>
 
-namespace tpglibs {
-namespace testapp {
+namespace tpglibs::testapp {
 
 /**
  * @brief Result of TP validation
@@ -80,8 +79,7 @@ class TPValidator {
       const dunedaq::trgdataformats::TriggerPrimitive& actual);
 };
 
-} // namespace testapp
-} // namespace tpglibs
+} // namespace tpglibs::testapp
 
 #endif  // TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_TP_TPVALIDATOR_HPP_
 

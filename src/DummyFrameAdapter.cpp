@@ -10,10 +10,8 @@
 #include <cstring>
 #include <iostream>
 #include <memory>
-#include <span>
 
-namespace tpglibs {
-namespace testapp {
+namespace tpglibs::testapp {
 
 namespace {
   void warn_out_of_bounds(const char* function_name, size_t channel, size_t time_sample, const char* action) {
@@ -31,7 +29,7 @@ namespace {
               << "(valid range: [" << DUMMY_FRAME_STRUCT::s_adc_min_value << ", " 
               << DUMMY_FRAME_STRUCT::s_adc_max_value << "])" << std::endl;
   }
-}
+} // namespace ""
 
 int16_t DUMMY_FRAME_STRUCT::get_adc(size_t channel, size_t time_sample) const {
   if (channel >= s_num_channels || time_sample >= s_time_samples_per_frame) {
@@ -75,7 +73,7 @@ DummyFrameAdapter::create_frame(const RawFrameView& frame_view) {
   auto frame = std::make_unique<DUMMY_FRAME_STRUCT>();
   std::memcpy(&frame->timestamp, frame_view.header(), sizeof(frame->timestamp));
   
-  const std::span payload{ frame_view.data(), frame_view.data_size() };
+  const auto payload = frame_view.payload();
   constexpr int words_per_ts = DUMMY_FRAME_STRUCT::s_words_per_time_sample;
   
   size_t clamp_count = 0;
@@ -95,11 +93,14 @@ DummyFrameAdapter::create_frame(const RawFrameView& frame_view) {
           std::memcpy(&adc_value, &payload[sample_index * sizeof(adc_value)], sizeof(adc_value));
           const int16_t clamped_value = DUMMY_FRAME_STRUCT::clamp_adc_value(adc_value);
           
-          if (clamped_value != adc_value && clamp_count++ == 0) {
-            first_clamp_channel = channel;
-            first_clamp_time_sample = t;
-            first_clamp_original = adc_value;
-            first_clamp_clamped = clamped_value;
+          if (clamped_value != adc_value) {
+            if (clamp_count == 0) {
+              first_clamp_channel = channel;
+              first_clamp_time_sample = t;
+              first_clamp_original = adc_value;
+              first_clamp_clamped = clamped_value;
+            }
+            ++clamp_count;
           }
           
           packed_word |= (static_cast<uint64_t>(static_cast<uint16_t>(clamped_value)) << (i * 16));  // NOLINT(build/unsigned)
@@ -139,6 +140,5 @@ bool DummyFrameAdapter::validate_frame_view(const RawFrameView& frame_view) {
   return frame_view.bytes.size() == expected_size;
 }
 
-} // namespace testapp
-} // namespace tpglibs
+} // namespace tpglibs::testapp
 

@@ -20,8 +20,7 @@
 #include <vector>
 #include <cstdint>
 
-namespace tpglibs {
-namespace unittest {
+namespace tpglibs::unittest {
 
 template<class T>
 void write_values(std::ostream& stream, std::span<const T> values) {
@@ -117,8 +116,7 @@ inline dunedaq::trgdataformats::TriggerPrimitive create_test_tp(int64_t time_sta
   return tp;
 }
 
-} // namespace unittest
-} // namespace tpglibs
+} // namespace tpglibs::unittest
 
 #endif  // TPGLIBS_UNITTEST_INCLUDE_TEST_HELPERS_HPP_
 

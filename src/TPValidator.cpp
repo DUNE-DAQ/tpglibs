@@ -14,8 +14,7 @@
 #include <tuple>
 #include <vector>
 
-namespace tpglibs {
-namespace testapp {
+namespace tpglibs::testapp {
 
 TPValidationResult TPValidator::validate(
     const std::vector<dunedaq::trgdataformats::TriggerPrimitive>& expected,
@@ -135,6 +134,5 @@ std::string TPValidator::compare(
   return oss.str();
 }
 
-} // namespace testapp
-} // namespace tpglibs
+} // namespace tpglibs::testapp
 

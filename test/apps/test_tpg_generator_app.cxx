@@ -26,8 +26,11 @@
 #include <optional>
 #include <sstream>
 #include <nlohmann/json.hpp>
+#include <cstddef>
 #include <cstdint>
+#include <span>
 #include <string>
+#include <string_view>
 #include <algorithm>
 #include <limits>
 
@@ -37,7 +40,7 @@ namespace ExitCode {
   constexpr int USAGE_ERROR = 1;
   constexpr int FILE_ERROR = 2;
   constexpr int VALIDATION_FAILED = 3;
-}
+} // namespace ExitCode
 
 // Frame dimensions (matching TPGenerator and DUMMY_FRAME_STRUCT)
 // DUMMY_FRAME_STRUCT is defined in DummyFrameAdapter.hpp
@@ -47,7 +50,7 @@ namespace FrameConstants {
   constexpr size_t FRAME_HEADER_SIZE = 16;
   constexpr size_t FRAME_DATA_SIZE = NUM_CHANNELS * NUM_TIME_SAMPLES * sizeof(int16_t);
   constexpr size_t EXPECTED_FRAME_SIZE = FRAME_HEADER_SIZE + FRAME_DATA_SIZE;
-}
+} // namespace FrameConstants
 
 /**
  * @brief Application arguments structure
@@ -77,36 +80,26 @@ void print_usage(const char* program_name) {
  * @brief Parse command line arguments
  * @return Parsed arguments or empty optional on error
  */
-std::optional<AppArguments> parse_arguments(int argc, char* argv[]) {
+std::optional<AppArguments> parse_arguments(std::span<const char* const> arguments) {
+  if (arguments.empty()) {
+    return std::nullopt;
+  }
+
   AppArguments args;
-  
-  if (argc < 2) {
-    return std::nullopt;
-  }
-  
-  int arg_idx = 1;
-  
-  // Check for --validate-config flag
-  if (std::string(argv[arg_idx]) == "--validate-config") {
+  if (std::string_view{ arguments.front() } == "--validate-config") {
+    if (arguments.size() != 2) {
+      return std::nullopt;
+    }
     args.validate_config_only = true;
-    arg_idx++;
-  }
-  
-  // Validate argument count
-  const int required_args = args.validate_config_only ? 1 : 3;
-  if (argc != arg_idx + required_args) {
-    return std::nullopt;
-  }
-  
-  // Extract file paths
-  if (args.validate_config_only) {
-    args.config_file = argv[arg_idx++];
+    args.config_file = arguments[1];
   } else {
-    args.input_frames_file = argv[arg_idx++];
-    args.config_file = argv[arg_idx++];
-    args.validation_file = argv[arg_idx++];
+    if (arguments.size() != 3) {
+      return std::nullopt;
+    }
+    args.input_frames_file = arguments[0];
+    args.config_file = arguments[1];
+    args.validation_file = arguments[2];
   }
-  
   return args;
 }
 
@@ -503,9 +496,14 @@ int run_processing_mode(const AppArguments& args) {
 }
 
 int main(int argc, char* argv[]) {
-  auto args = parse_arguments(argc, argv);
+  const std::span<const char* const> arguments{ argv, static_cast<std::size_t>(argc) };
+  if (arguments.empty()) {
+    print_usage("tpglibs_generator_test");
+    return ExitCode::USAGE_ERROR;
+  }
+  auto args = parse_arguments(arguments.subspan(1));
   if (!args) {
-    print_usage(argv[0]);
+    print_usage(arguments.front());
     return ExitCode::USAGE_ERROR;
   }
   

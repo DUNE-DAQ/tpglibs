@@ -6,13 +6,14 @@
  * received with this code.
  */
 
-#define BOOST_TEST_MODULE frame_reader_test
+#define BOOST_TEST_MODULE frame_reader_test  // NOLINT(build/define_used)
 
 #include "tpglibs/testapp/frame/FrameReader.hpp"
 #include "include/test_helpers.hpp"
 
 #include <boost/test/unit_test.hpp>
 #include <fstream>
+#include <span>
 #include <string>
 #include <vector>
 #include <cstdint>
@@ -46,19 +47,20 @@ BOOST_AUTO_TEST_CASE(TestReadSingleFrame)
   
   auto [status, frame] = reader.next_frame();
   
-  BOOST_CHECK(status == tpglibs::testapp::FrameReadStatus::kOk);
-  BOOST_CHECK(frame.is_valid());
+  BOOST_REQUIRE(status == tpglibs::testapp::FrameReadStatus::kOk);
+  BOOST_REQUIRE(frame.is_valid());
   BOOST_CHECK_EQUAL(frame.bytes.size(), 8 + frame_data_size);  // header + data
   
   // Verify header content
-  uint64_t read_timestamp;  // NOLINT(build/unsigned)
+  uint64_t read_timestamp{};  // NOLINT(build/unsigned)
   std::memcpy(&read_timestamp, frame.header(), sizeof(read_timestamp));
   BOOST_CHECK_EQUAL(read_timestamp, timestamp);
   
   // Verify data content
-  BOOST_CHECK_EQUAL(frame.data_size(), frame_data_size);
-  for (size_t i = 0; i < frame_data_size; ++i) {
-    BOOST_CHECK_EQUAL(frame.data()[i], 0x42);
+  const auto payload = frame.payload();
+  BOOST_REQUIRE_EQUAL(payload.size(), frame_data_size);
+  for (const auto value : payload) {
+    BOOST_CHECK_EQUAL(value, 0x42);
   }
   
   // Should be at EOF now
@@ -69,6 +71,21 @@ BOOST_AUTO_TEST_CASE(TestReadSingleFrame)
   
   // Clean up
   std::remove(temp_filename.c_str());
+}
+
+BOOST_AUTO_TEST_CASE(TestPayloadAtHeaderBoundary)
+{
+  tpglibs::testapp::RawFrameView frame;
+  constexpr auto header_size = tpglibs::testapp::RawFrameView::k_frame_header_size;
+  frame.bytes.resize(header_size - 1);
+  BOOST_CHECK(frame.payload().empty());
+  BOOST_CHECK(frame.data() == nullptr);
+  BOOST_CHECK_EQUAL(frame.data_size(), 0);
+
+  frame.bytes.resize(header_size);
+  BOOST_CHECK(frame.payload().empty());
+  BOOST_CHECK(frame.data() == std::span{ frame.bytes }.last(0).data());
+  BOOST_CHECK_EQUAL(frame.data_size(), 0);
 }
 
 BOOST_AUTO_TEST_CASE(TestReadMultipleFrames)
@@ -94,16 +111,18 @@ BOOST_AUTO_TEST_CASE(TestReadMultipleFrames)
   
   for (int i = 0; i < 3; ++i) {
     auto [status, frame] = reader.next_frame();
-    BOOST_CHECK(status == tpglibs::testapp::FrameReadStatus::kOk);
-    BOOST_CHECK(frame.is_valid());
+    BOOST_REQUIRE(status == tpglibs::testapp::FrameReadStatus::kOk);
+    BOOST_REQUIRE(frame.is_valid());
     
-    uint64_t read_timestamp;  // NOLINT(build/unsigned)
+    uint64_t read_timestamp{};  // NOLINT(build/unsigned)
     std::memcpy(&read_timestamp, frame.header(), sizeof(read_timestamp));
     BOOST_CHECK_EQUAL(read_timestamp, 1000 + i);
     
     // Verify data is all the same value (i)
-    for (size_t j = 0; j < frame_data_size; ++j) {
-      BOOST_CHECK_EQUAL(frame.data()[j], static_cast<uint8_t>(i));  // NOLINT(build/unsigned)
+    const auto payload = frame.payload();
+    BOOST_REQUIRE_EQUAL(payload.size(), frame_data_size);
+    for (const auto value : payload) {
+      BOOST_CHECK_EQUAL(value, i);
     }
   }
   
@@ -268,9 +287,10 @@ BOOST_AUTO_TEST_CASE(TestReset)
   
   // Read first frame
   auto [status1, frame1] = reader.next_frame();
-  BOOST_CHECK(status1 == tpglibs::testapp::FrameReadStatus::kOk);
+  BOOST_REQUIRE(status1 == tpglibs::testapp::FrameReadStatus::kOk);
+  BOOST_REQUIRE(frame1.is_valid());
   
-  uint64_t read_timestamp1;  // NOLINT(build/unsigned)
+  uint64_t read_timestamp1{};  // NOLINT(build/unsigned)
   std::memcpy(&read_timestamp1, frame1.header(), sizeof(read_timestamp1));
   BOOST_CHECK_EQUAL(read_timestamp1, 100);
   
@@ -278,9 +298,10 @@ BOOST_AUTO_TEST_CASE(TestReset)
   reader.reset();
   
   auto [status2, frame2] = reader.next_frame();
-  BOOST_CHECK(status2 == tpglibs::testapp::FrameReadStatus::kOk);
+  BOOST_REQUIRE(status2 == tpglibs::testapp::FrameReadStatus::kOk);
+  BOOST_REQUIRE(frame2.is_valid());
   
-  uint64_t read_timestamp2;  // NOLINT(build/unsigned)
+  uint64_t read_timestamp2{};  // NOLINT(build/unsigned)
   std::memcpy(&read_timestamp2, frame2.header(), sizeof(read_timestamp2));
   BOOST_CHECK_EQUAL(read_timestamp2, 100);  // Should read first frame again
   

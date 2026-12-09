@@ -6,7 +6,7 @@
  * received with this code.
  */
 
-#define BOOST_TEST_MODULE tp_validator_test
+#define BOOST_TEST_MODULE tp_validator_test  // NOLINT(build/define_used)
 
 #include "tpglibs/testapp/tp/TPValidator.hpp"
 #include "include/test_helpers.hpp"

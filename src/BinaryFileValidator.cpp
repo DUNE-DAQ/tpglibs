@@ -15,8 +15,7 @@
 #include <sstream>
 #include <iomanip>
 
-namespace tpglibs {
-namespace testapp {
+namespace tpglibs::testapp {
 
 bool BinaryFileValidator::validate_stream(std::istream& stream,
                                           BinaryFileHeader& header,
@@ -81,6 +80,5 @@ bool BinaryFileValidator::validate_header_fields(const BinaryFileHeader& header,
   return true;
 }
 
-} // namespace testapp
-} // namespace tpglibs
+} // namespace tpglibs::testapp
 

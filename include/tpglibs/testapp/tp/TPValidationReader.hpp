@@ -21,8 +21,7 @@
 #include <fstream>
 #include <climits>
 
-namespace tpglibs {
-namespace testapp {
+namespace tpglibs::testapp {
 
 /**
  * @brief Reader for TP validation binary files
@@ -105,8 +104,7 @@ class TPValidationReader {
   void build_index(std::ifstream& file);
 };
 
-} // namespace testapp
-} // namespace tpglibs
+} // namespace tpglibs::testapp
 
 #endif  // TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_TP_TPVALIDATIONREADER_HPP_
 

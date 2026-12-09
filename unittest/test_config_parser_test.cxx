@@ -6,7 +6,7 @@
  * received with this code.
  */
 
-#define BOOST_TEST_MODULE test_config_parser_test
+#define BOOST_TEST_MODULE test_config_parser_test  // NOLINT(build/define_used)
 
 #include "tpglibs/testapp/common/TestConfigParser.hpp"
 #include <boost/test/unit_test.hpp>

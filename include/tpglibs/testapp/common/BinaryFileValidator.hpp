@@ -16,8 +16,7 @@
 #include <istream>
 #include <string>
 
-namespace tpglibs {
-namespace testapp {
+namespace tpglibs::testapp {
 
 /**
  * @brief Binary file header used by frame/TP validation files.
@@ -89,8 +88,7 @@ class BinaryFileValidator {
                                      std::string& error);
 };
 
-} // namespace testapp
-} // namespace tpglibs
+} // namespace tpglibs::testapp
 
 #endif  // TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_COMMON_BINARYFILEVALIDATOR_HPP_
 

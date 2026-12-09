@@ -12,8 +12,7 @@
 #include <string>
 #include <utility>
 
-namespace tpglibs {
-namespace testapp {
+namespace tpglibs::testapp {
 
 FrameReader::FrameReader(const std::string& filepath)
     : m_reader(filepath),
@@ -99,6 +98,5 @@ std::streampos FrameReader::tellg() {
   return m_reader.tellg();
 }
 
-} // namespace testapp
-} // namespace tpglibs
+} // namespace tpglibs::testapp
 

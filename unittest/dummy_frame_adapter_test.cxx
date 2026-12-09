@@ -6,7 +6,7 @@
  * received with this code.
  */
 
-#define BOOST_TEST_MODULE dummy_frame_adapter_test
+#define BOOST_TEST_MODULE dummy_frame_adapter_test  // NOLINT(build/define_used)
 
 #include "tpglibs/testapp/frame/DummyFrameAdapter.hpp"
 #include "tpglibs/testapp/frame/FrameReader.hpp"

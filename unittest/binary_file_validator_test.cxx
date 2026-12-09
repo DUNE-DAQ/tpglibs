@@ -6,7 +6,7 @@
  * received with this code.
  */
 
-#define BOOST_TEST_MODULE binary_file_validator_test
+#define BOOST_TEST_MODULE binary_file_validator_test  // NOLINT(build/define_used)
 
 #include "tpglibs/testapp/common/BinaryFileValidator.hpp"
 
@@ -31,7 +31,7 @@ std::string make_header_buffer(uint32_t magic = BinaryFileValidator::s_magic_num
   return buffer;
 }
 
-} // namespace
+} // namespace ""
 
 BOOST_AUTO_TEST_SUITE(BinaryFileValidatorTest)
 

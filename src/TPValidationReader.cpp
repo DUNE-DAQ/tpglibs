@@ -15,8 +15,7 @@
 #include <utility>
 #include <vector>
 
-namespace tpglibs {
-namespace testapp {
+namespace tpglibs::testapp {
 
 TPValidationReader::TPValidationReader(const std::string& filepath) {
   std::ifstream file(filepath, std::ios::binary);
@@ -50,7 +49,7 @@ void TPValidationReader::build_index(std::ifstream& file) {
 
   while (file.good()) {
     // Read frame index
-    uint32_t frame_index;  // NOLINT(build/unsigned)
+    uint32_t frame_index{};  // NOLINT(build/unsigned)
     read_binary(file, std::span{ &frame_index, 1 });
     
     // Check if read was successful
@@ -66,7 +65,7 @@ void TPValidationReader::build_index(std::ifstream& file) {
     }
     
     // Read TP count
-    uint32_t num_tps;  // NOLINT(build/unsigned)
+    uint32_t num_tps{};  // NOLINT(build/unsigned)
     read_binary(file, std::span{ &num_tps, 1 });
     
     if (!file.good() || file.gcount() != s_TP_COUNT_SIZE) {
@@ -130,6 +129,5 @@ size_t TPValidationReader::num_frames() const {
   return m_index.size();
 }
 
-} // namespace testapp
-} // namespace tpglibs
+} // namespace tpglibs::testapp
 

@@ -11,8 +11,7 @@
 #include <limits>
 #include <string>
 
-namespace tpglibs {
-namespace testapp {
+namespace tpglibs::testapp {
 
 bool TestConfigParser::parse_processor_config(const nlohmann::json& config,
                                               ProcessorTestConfig& result,
@@ -93,6 +92,59 @@ bool TestConfigParser::parse_processor_config(const nlohmann::json& config,
   return true;
 }
 
+namespace {
+bool parse_frame_selection(const nlohmann::json& test_config, TPGeneratorTestConfig& result, std::string& error) {
+  // Parse validation_frames (optional)
+  if (test_config.contains("validation_frames")) {
+    if (!test_config["validation_frames"].is_array()) {
+      error = "test_config.validation_frames must be an array if provided";
+      return false;
+    }
+    result.validation_frames.clear();
+    for (const auto& val : test_config["validation_frames"]) {
+      if (!val.is_number_integer()) {
+        error = "test_config.validation_frames must contain integers";
+        return false;
+      }
+      if (val < 0 || val > std::numeric_limits<int>::max()) {
+        error = "test_config.validation_frames must contain non-negative integers within int range";
+        return false;
+      }
+      result.validation_frames.push_back(val.get<int>());
+    }
+  }
+
+  // Parse max_frames (optional, derived from validation_frames if not provided)
+  if (test_config.contains("max_frames")) {
+    if (!test_config["max_frames"].is_number_integer()) {
+      error = "test_config.max_frames must be an integer if provided";
+      return false;
+    }
+    const auto& max_frames = test_config["max_frames"];
+    if (max_frames <= 0 || max_frames > std::numeric_limits<int>::max()) {
+      error = "test_config.max_frames must be a positive integer within int range";
+      return false;
+    }
+    result.max_frames = max_frames.get<int>();
+  } else {
+    // Derive max_frames from validation_frames if available
+    if (!result.validation_frames.empty()) {
+      int derived_max = 0;
+      for (int frame_idx : result.validation_frames) {
+        derived_max = std::max(derived_max, frame_idx);
+      }
+      if (derived_max == std::numeric_limits<int>::max()) {
+        error = "Derived max_frames exceeds int range";
+        return false;
+      }
+      result.max_frames = derived_max + 1;
+    }
+    // If no validation_frames and no max_frames, max_frames remains -1 (unlimited)
+  }
+  return true;
+}
+} // namespace ""
+
 bool TestConfigParser::parse_tpgenerator_config(const nlohmann::json& config,
                                                  TPGeneratorTestConfig& result,
                                                  std::string& error) {
@@ -120,10 +172,7 @@ bool TestConfigParser::parse_tpgenerator_config(const nlohmann::json& config,
     if (!validate_required_object(proc_config, "config", error)) {
       return false;
     }
-    result.processor_configs.push_back({
-      proc_config["processor_name"].get<std::string>(),
-      proc_config["config"]
-    });
+    result.processor_configs.emplace_back(proc_config["processor_name"].get<std::string>(), proc_config["config"]);
   }
   
   // Parse channel_plane_mappings (required, non-empty)
@@ -152,7 +201,7 @@ bool TestConfigParser::parse_tpgenerator_config(const nlohmann::json& config,
       error = "channel_plane_mapping plane must be 0, 1, or 2";
       return false;
     }
-    result.channel_plane_mappings.push_back({channel, plane});
+    result.channel_plane_mappings.emplace_back(channel, plane);
   }
   
   // Parse test_config (optional, but if present validate structure)
@@ -201,53 +250,7 @@ bool TestConfigParser::parse_tpgenerator_config(const nlohmann::json& config,
       }
     }
     
-    // Parse validation_frames (optional)
-    if (test_config.contains("validation_frames")) {
-      if (!test_config["validation_frames"].is_array()) {
-        error = "test_config.validation_frames must be an array if provided";
-        return false;
-      }
-      result.validation_frames.clear();
-      for (const auto& val : test_config["validation_frames"]) {
-        if (!val.is_number_integer()) {
-          error = "test_config.validation_frames must contain integers";
-          return false;
-        }
-        if (val < 0 || val > std::numeric_limits<int>::max()) {
-          error = "test_config.validation_frames must contain non-negative integers within int range";
-          return false;
-        }
-        result.validation_frames.push_back(val.get<int>());
-      }
-    }
-    
-    // Parse max_frames (optional, derived from validation_frames if not provided)
-    if (test_config.contains("max_frames")) {
-      if (!test_config["max_frames"].is_number_integer()) {
-        error = "test_config.max_frames must be an integer if provided";
-        return false;
-      }
-      const auto& max_frames = test_config["max_frames"];
-      if (max_frames <= 0 || max_frames > std::numeric_limits<int>::max()) {
-        error = "test_config.max_frames must be a positive integer within int range";
-        return false;
-      }
-      result.max_frames = max_frames.get<int>();
-    } else {
-      // Derive max_frames from validation_frames if available
-      if (!result.validation_frames.empty()) {
-        int derived_max = 0;
-        for (int frame_idx : result.validation_frames) {
-          derived_max = std::max(derived_max, frame_idx);
-        }
-        if (derived_max == std::numeric_limits<int>::max()) {
-          error = "Derived max_frames exceeds int range";
-          return false;
-        }
-        result.max_frames = derived_max + 1;
-      }
-      // If no validation_frames and no max_frames, max_frames remains -1 (unlimited)
-    }
+    return parse_frame_selection(test_config, result, error);
   }
   
   return true;
@@ -313,6 +316,5 @@ bool TestConfigParser::validate_required_array(const nlohmann::json& obj,
   return true;
 }
 
-} // namespace testapp
-} // namespace tpglibs
+} // namespace tpglibs::testapp
 

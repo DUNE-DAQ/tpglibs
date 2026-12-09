@@ -14,12 +14,12 @@
 #include "tpglibs/testapp/common/BinaryFileValidator.hpp"
 #include "tpglibs/testapp/reader/BinarySignalReader.hpp"
 #include <cstdint>
+#include <span>
 #include <vector>
 #include <string>
 #include <utility>
 
-namespace tpglibs {
-namespace testapp {
+namespace tpglibs::testapp {
 
 /**
  * @brief Status codes for frame reading operations
@@ -50,22 +50,27 @@ struct RawFrameView {
     return (bytes.size() >= k_frame_header_size) ? bytes.data() : nullptr; 
   }
   
+  /// Payload after the timestamp. A truncated header yields an empty span.
+  std::span<const uint8_t> payload() const {  // NOLINT(build/unsigned)
+    if (!is_valid()) {
+      return {};
+    }
+    return std::span{ bytes }.subspan(k_frame_header_size);
+  }
+
   /**
    * @brief Get pointer to frame data (bytes after header)
    * @warning Returns nullptr if frame is invalid (bytes.size() < 8)
    */
   const uint8_t* data() const {  // NOLINT(build/unsigned)
-    // simple check to see if content exists after the header
-    return (bytes.size() >= k_frame_header_size) ? bytes.data() + k_frame_header_size : nullptr; 
+    return payload().data();
   }
   
   /**
    * @brief Get frame data size, which is the size of the frame minus the header size
    * @warning Returns 0 if frame is invalid (bytes.size() < 8) to avoid unsigned underflow
    */
-  size_t data_size() const { 
-    return (bytes.size() >= k_frame_header_size) ? bytes.size() - k_frame_header_size : 0; 
-  }
+  size_t data_size() const { return payload().size(); }
   
   /**
    * @brief Check if frame is valid (has header and data)
@@ -159,8 +164,7 @@ class FrameReader {
   bool validate_file_header();
 };
 
-} // namespace testapp
-} // namespace tpglibs
+} // namespace tpglibs::testapp
 
 #endif  // TPGLIBS_INCLUDE_TPGLIBS_TESTAPP_FRAME_FRAMEREADER_HPP_
 
