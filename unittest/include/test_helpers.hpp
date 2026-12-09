@@ -3,7 +3,7 @@
  *
  * @brief Common test helper functions for tpglibs unit tests
  *
- * @copyright This is part of the DUNE DAQ Software Suite, copyright 2020.
+ * This is part of the DUNE DAQ Application Framework, copyright 2020.
  * Licensing/copyright details are in the COPYING file that you should have
  * received with this code.
  */
