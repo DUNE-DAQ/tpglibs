@@ -11,6 +11,7 @@
 #include "tpglibs/testapp/common/BinaryFileValidator.hpp"
 
 #include <boost/test/unit_test.hpp>
+#include <array>
 #include <sstream>
 #include <vector>
 #include <cstring>
@@ -20,9 +21,9 @@ using tpglibs::testapp::BinaryFileValidator;
 
 namespace {
 
-std::string make_header_buffer(uint32_t magic = BinaryFileValidator::s_magic_number,
-                               uint32_t version = BinaryFileValidator::s_version,
-                               uint32_t reserved = 0x00000000) {
+std::string make_header_buffer(uint32_t magic = BinaryFileValidator::s_magic_number,  // NOLINT(build/unsigned)
+                               uint32_t version = BinaryFileValidator::s_version,  // NOLINT(build/unsigned)
+                               uint32_t reserved = 0x00000000) {  // NOLINT(build/unsigned)
   BinaryFileHeader header{magic, version, reserved};
   std::string buffer(BinaryFileValidator::s_header_size, '\0');
   std::memcpy(buffer.data(), &header, sizeof(BinaryFileHeader));
@@ -88,14 +89,12 @@ BOOST_AUTO_TEST_CASE(TestValidateStreamShortHeader)
 
 BOOST_AUTO_TEST_CASE(TestValidateBufferSuccess)
 {
-  auto buffer = make_header_buffer();
+  const std::array<uint8_t, BinaryFileValidator::s_header_size> buffer{  // NOLINT(build/unsigned)
+    0x54, 0x47, 0x50, 0x54, 0x04, 0x00, 0x01, 0x00, 0, 0, 0, 0
+  };
   BinaryFileHeader header{};
   std::string error;
-  bool ok = BinaryFileValidator::validate_buffer(
-      reinterpret_cast<const uint8_t*>(buffer.data()),
-      buffer.size(),
-      header,
-      error);
+  bool ok = BinaryFileValidator::validate_buffer(buffer.data(), buffer.size(), header, error);
 
   BOOST_CHECK(ok);
   BOOST_CHECK(error.empty());
@@ -105,7 +104,7 @@ BOOST_AUTO_TEST_CASE(TestValidateBufferSuccess)
 
 BOOST_AUTO_TEST_CASE(TestValidateBufferInsufficientBytes)
 {
-  std::vector<uint8_t> buffer(BinaryFileValidator::s_header_size - 1, 0);
+  std::vector<uint8_t> buffer(BinaryFileValidator::s_header_size - 1, 0);  // NOLINT(build/unsigned)
   BinaryFileHeader header{};
   std::string error;
   bool ok = BinaryFileValidator::validate_buffer(buffer.data(), buffer.size(), header, error);

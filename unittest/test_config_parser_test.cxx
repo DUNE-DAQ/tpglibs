@@ -11,6 +11,7 @@
 #include "tpglibs/testapp/common/TestConfigParser.hpp"
 #include <boost/test/unit_test.hpp>
 #include <nlohmann/json.hpp>
+#include <limits>
 #include <string>
 
 using tpglibs::testapp::TestConfigParser;
@@ -679,6 +680,33 @@ BOOST_AUTO_TEST_CASE(TestValidTPGeneratorConfigMaxFramesDerived)
   BOOST_CHECK(success);
   BOOST_CHECK(error.empty());
   BOOST_CHECK_EQUAL(result.max_frames, 101);  // max(0, 10, 100) + 1
+}
+
+BOOST_AUTO_TEST_CASE(TestTPGeneratorFrameCountBounds)
+{
+  nlohmann::json config = {
+    {"processor_configs", {{{"processor_name", "AVXThresholdProcessor"}, {"config", nlohmann::json::object()}}}},
+    {"channel_plane_mappings", {{0, 0}}}
+  };
+  TPGeneratorTestConfig result;
+  std::string error;
+  const auto max_count = std::numeric_limits<int>::max();
+  auto& test_config = config["test_config"];
+
+  test_config["validation_frames"] = {max_count - 1};
+  BOOST_REQUIRE(TestConfigParser::parse_tpgenerator_config(config, result, error));
+  BOOST_CHECK_EQUAL(result.max_frames, max_count);
+
+  test_config["validation_frames"] = {max_count};
+  BOOST_CHECK(!TestConfigParser::parse_tpgenerator_config(config, result, error));
+
+  const auto oversized = static_cast<int64_t>(max_count) + 1;
+  test_config["validation_frames"] = {oversized};
+  BOOST_CHECK(!TestConfigParser::parse_tpgenerator_config(config, result, error));
+
+  test_config["validation_frames"] = {0};
+  test_config["max_frames"] = oversized;
+  BOOST_CHECK(!TestConfigParser::parse_tpgenerator_config(config, result, error));
 }
 
 BOOST_AUTO_TEST_CASE(TestMissingProcessorConfigs)

@@ -15,7 +15,7 @@
 #include <cstdint>
 #include <cstddef>
 #include <memory>
-#include <vector>
+#include <array>
 
 namespace tpglibs {
 namespace testapp {
@@ -33,7 +33,7 @@ namespace testapp {
  */
 struct DUMMY_FRAME_STRUCT {
   // Since this is dedicated test application, hardcoded for 64 channels, 256 time samples
-  using word_t = uint64_t;
+  using word_t = uint64_t;  // NOLINT(build/unsigned)
   static constexpr int s_num_channels = 64;
   static constexpr int s_time_samples_per_frame = 256;
   static constexpr int s_bits_per_adc = 16;  // Layout bits: controls array dimension and register alignment
@@ -44,21 +44,22 @@ struct DUMMY_FRAME_STRUCT {
   static constexpr int16_t s_adc_max_value = 0x3FFF;  // 16383 - 14-bit max
   static constexpr int16_t s_adc_min_value = 0;       // 0 - 14-bit min
   
-  uint64_t timestamp;      ///< Frame timestamp (8 bytes)
+  uint64_t timestamp{};      ///< Frame timestamp (8 bytes)  // NOLINT(build/unsigned)
   
-  // Data storage: packed uint64_t words (256 time samples × 16 words = 4096 words)
-  // Each uint64_t word contains 4 consecutive 16-bit ADC values
-  // Layout: data[t * 16 + w] where t is time sample, w is word index
-  std::vector<word_t> data;
-  
-  // TPGenerator interface: pointer to array of s_bits_per_adc elements
-  const word_t (*adc_words)[s_bits_per_adc];
-  
+  struct ADCWords {
+    std::array<word_t, s_time_samples_per_frame * s_words_per_time_sample> storage{};
+
+    const word_t* operator[](std::size_t sample) const {
+      return &storage[sample * s_words_per_time_sample];
+    }
+  };
+  ADCWords adc_words;
+
   /**
    * @brief Get timestamp (TPGenerator interface)
    * @return Frame timestamp
    */
-  uint64_t get_timestamp() const { return timestamp; }
+  uint64_t get_timestamp() const { return timestamp; }  // NOLINT(build/unsigned)
   
   /**
    * @brief Clamp ADC value to 14-bit range [0, 16383]
@@ -89,12 +90,6 @@ struct DUMMY_FRAME_STRUCT {
    */
   void set_adc(size_t channel, size_t time_sample, int16_t value);
   
-  /**
-   * @brief Constructor - initializes data storage and adc_words pointer
-   */
-  DUMMY_FRAME_STRUCT() 
-    : data(s_time_samples_per_frame * s_words_per_time_sample),
-      adc_words(reinterpret_cast<const word_t (*)[s_bits_per_adc]>(data.data())) {}
 };
 
 /**

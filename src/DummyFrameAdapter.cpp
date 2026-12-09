@@ -9,13 +9,14 @@
 #include "tpglibs/testapp/frame/DummyFrameAdapter.hpp"
 #include <cstring>
 #include <iostream>
+#include <span>
 
 namespace tpglibs {
 namespace testapp {
 
 namespace {
   void warn_out_of_bounds(const char* function_name, size_t channel, size_t time_sample, const char* action) {
-    std::cerr << "WARNING: " << function_name << " - Out-of-bounds access: "
+    std::cerr << "WARNING: " << function_name << " - Out-of-bounds access: "  // NOLINT(runtime/output_format)
               << "channel=" << channel << " (max=" << (DUMMY_FRAME_STRUCT::s_num_channels - 1) << "), "
               << "time_sample=" << time_sample << " (max=" << (DUMMY_FRAME_STRUCT::s_time_samples_per_frame - 1) << "). "
               << action << std::endl;
@@ -23,7 +24,7 @@ namespace {
   
   void warn_adc_clamped(const char* function_name, size_t channel, size_t time_sample, 
                         int16_t original_value, int16_t clamped_value) {
-    std::cerr << "WARNING: " << function_name << " - ADC value clamped: "
+    std::cerr << "WARNING: " << function_name << " - ADC value clamped: "  // NOLINT(runtime/output_format)
               << "channel=" << channel << ", time_sample=" << time_sample << ", "
               << "original_value=" << original_value << " -> clamped_value=" << clamped_value << " "
               << "(valid range: [" << DUMMY_FRAME_STRUCT::s_adc_min_value << ", " 
@@ -37,10 +38,10 @@ int16_t DUMMY_FRAME_STRUCT::get_adc(size_t channel, size_t time_sample) const {
     return 0;
   }
   
-  const int word_index = channel / 4;
-  const int channel_in_word = channel % 4;
+  const auto word_index = channel / 4;
+  const auto channel_in_word = channel % 4;
   const size_t word_offset = time_sample * s_words_per_time_sample + word_index;
-  const uint16_t value_bits = static_cast<uint16_t>((data[word_offset] >> (channel_in_word * 16)) & 0xFFFF);
+  const uint16_t value_bits = static_cast<uint16_t>((adc_words.storage[word_offset] >> (channel_in_word * 16)) & 0xFFFF);  // NOLINT(build/unsigned)
   return static_cast<int16_t>(value_bits);
 }
 
@@ -55,34 +56,25 @@ void DUMMY_FRAME_STRUCT::set_adc(size_t channel, size_t time_sample, int16_t val
     warn_adc_clamped("DUMMY_FRAME_STRUCT::set_adc()", channel, time_sample, value, clamped_value);
   }
   
-  const int word_index = channel / 4;
-  const int channel_in_word = channel % 4;
+  const auto word_index = channel / 4;
+  const auto channel_in_word = channel % 4;
   const size_t word_offset = time_sample * s_words_per_time_sample + word_index;
-  uint64_t& packed_word = data[word_offset];
+  uint64_t& packed_word = adc_words.storage[word_offset];  // NOLINT(build/unsigned)
   
-  const uint64_t mask = ~(static_cast<uint64_t>(0xFFFF) << (channel_in_word * 16));
-  packed_word = (packed_word & mask) | (static_cast<uint64_t>(static_cast<uint16_t>(clamped_value)) << (channel_in_word * 16));
+  const uint64_t mask = ~(static_cast<uint64_t>(0xFFFF) << (channel_in_word * 16));  // NOLINT(build/unsigned)
+  packed_word = (packed_word & mask) | (static_cast<uint64_t>(static_cast<uint16_t>(clamped_value)) << (channel_in_word * 16));  // NOLINT(build/unsigned)
 }
 
 std::unique_ptr<DUMMY_FRAME_STRUCT> 
 DummyFrameAdapter::create_frame(const RawFrameView& frame_view) {
-  if (!frame_view.is_valid() || !validate_frame_view(frame_view)) {
+  if (!validate_frame_view(frame_view)) {
     return nullptr;
   }
   
   auto frame = std::make_unique<DUMMY_FRAME_STRUCT>();
-  const uint8_t* header_ptr = frame_view.header();
-  if (header_ptr == nullptr) {
-    return nullptr;
-  }
-  std::memcpy(&frame->timestamp, header_ptr, sizeof(uint64_t));
+  std::memcpy(&frame->timestamp, frame_view.header(), sizeof(frame->timestamp));
   
-  const uint8_t* data_ptr = frame_view.data();
-  if (data_ptr == nullptr || frame_view.data_size() != calculate_frame_data_size()) {
-    return nullptr;
-  }
-  
-  const int16_t* adc_data = reinterpret_cast<const int16_t*>(data_ptr);
+  const std::span payload{ frame_view.data(), frame_view.data_size() };
   constexpr int words_per_ts = DUMMY_FRAME_STRUCT::s_words_per_time_sample;
   
   size_t clamp_count = 0;
@@ -93,11 +85,13 @@ DummyFrameAdapter::create_frame(const RawFrameView& frame_view) {
   
   for (int t = 0; t < DUMMY_FRAME_STRUCT::s_time_samples_per_frame; ++t) {
     for (int w = 0; w < words_per_ts; ++w) {
-      uint64_t packed_word = 0;
+      uint64_t packed_word = 0;  // NOLINT(build/unsigned)
       for (int i = 0; i < 4; ++i) {
         const int channel = w * 4 + i;
         if (channel < DUMMY_FRAME_STRUCT::s_num_channels) {
-          const int16_t adc_value = adc_data[t * DUMMY_FRAME_STRUCT::s_num_channels + channel];
+          const auto sample_index = t * DUMMY_FRAME_STRUCT::s_num_channels + channel;
+          int16_t adc_value;
+          std::memcpy(&adc_value, &payload[sample_index * sizeof(adc_value)], sizeof(adc_value));
           const int16_t clamped_value = DUMMY_FRAME_STRUCT::clamp_adc_value(adc_value);
           
           if (clamped_value != adc_value && clamp_count++ == 0) {
@@ -107,10 +101,10 @@ DummyFrameAdapter::create_frame(const RawFrameView& frame_view) {
             first_clamp_clamped = clamped_value;
           }
           
-          packed_word |= (static_cast<uint64_t>(static_cast<uint16_t>(clamped_value)) << (i * 16));
+          packed_word |= (static_cast<uint64_t>(static_cast<uint16_t>(clamped_value)) << (i * 16));  // NOLINT(build/unsigned)
         }
       }
-      frame->data[t * words_per_ts + w] = packed_word;
+      frame->adc_words.storage[t * words_per_ts + w] = packed_word;
     }
   }
   
@@ -118,7 +112,7 @@ DummyFrameAdapter::create_frame(const RawFrameView& frame_view) {
     warn_adc_clamped("DummyFrameAdapter::create_frame()", first_clamp_channel, 
                      first_clamp_time_sample, first_clamp_original, first_clamp_clamped);
     if (clamp_count > 1) {
-      std::cerr << "  ... and " << (clamp_count - 1) << " more value(s) clamped in this frame." << std::endl;
+      std::cerr << "  ... and " << (clamp_count - 1) << " more value(s) clamped in this frame." << std::endl;  // NOLINT(runtime/output_format)
     }
   }
   

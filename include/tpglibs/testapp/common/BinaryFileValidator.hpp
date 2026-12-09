@@ -25,9 +25,9 @@ namespace testapp {
  * Layout is fixed to 12 bytes (magic, version, reserved).
  */
 struct BinaryFileHeader {
-  uint32_t magic_number;
-  uint32_t version;
-  uint32_t reserved;
+  uint32_t magic_number;  // NOLINT(build/unsigned)
+  uint32_t version;  // NOLINT(build/unsigned)
+  uint32_t reserved;  // NOLINT(build/unsigned)
 };
 
 /**
@@ -38,8 +38,8 @@ struct BinaryFileHeader {
  */
 class BinaryFileValidator {
  public:
-  static constexpr uint32_t s_magic_number = 0x54504754;  ///< "TPGT"
-  static constexpr uint32_t s_version = 0x010004;         ///< 1.0.4 in hex
+  static constexpr uint32_t s_magic_number = 0x54504754;  ///< "TPGT"  // NOLINT(build/unsigned)
+  static constexpr uint32_t s_version = 0x010004;         ///< 1.0.4 in hex  // NOLINT(build/unsigned)
   static constexpr size_t s_header_size = sizeof(BinaryFileHeader);
 
   /**
@@ -65,7 +65,7 @@ class BinaryFileValidator {
    * @param[out] error Error message if validation fails.
    * @return true if header is valid, false otherwise.
    */
-  static bool validate_buffer(const uint8_t* data,
+  static bool validate_buffer(const uint8_t* data,  // NOLINT(build/unsigned)
                               size_t size,
                               BinaryFileHeader& header,
                               std::string& error);

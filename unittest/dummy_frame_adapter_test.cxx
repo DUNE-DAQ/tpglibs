@@ -31,7 +31,7 @@ BOOST_AUTO_TEST_CASE(TestCreateFrameValid)
   
   write_file_header(temp_file);
   
-  uint64_t timestamp = 1234567890;
+  uint64_t timestamp = 1234567890;  // NOLINT(build/unsigned)
   
   // Create test data: 64 channels, 256 time samples
   // Fill with test pattern: value = (time_sample * 100 + channel) % 1000
@@ -60,7 +60,7 @@ BOOST_AUTO_TEST_CASE(TestCreateFrameValid)
   BOOST_CHECK(frame != nullptr);
   BOOST_CHECK_EQUAL(frame->timestamp, timestamp);
   // Data is stored as packed uint64_t words: 256 * 16 = 4096 words
-  BOOST_CHECK_EQUAL(frame->data.size(), num_time_samples * 16);
+  BOOST_CHECK_EQUAL(frame->adc_words.storage.size(), num_time_samples * 16);
   
   // Verify data content via get_adc (unpacks from uint64_t words)
   BOOST_CHECK_EQUAL(frame->get_adc(0, 0), 0);
@@ -80,7 +80,7 @@ BOOST_AUTO_TEST_CASE(TestCreateFrameInvalidSize)
   
   write_file_header(temp_file);
   
-  uint64_t timestamp = 1234;
+  uint64_t timestamp = 1234;  // NOLINT(build/unsigned)
   std::vector<int16_t> frame_data(12, 0x42);  // Wrong size (should be 64*256 = 16384)
   
   write_frame(temp_file, timestamp, frame_data);
@@ -125,7 +125,7 @@ BOOST_AUTO_TEST_CASE(TestValidateFrameView)
   
   write_file_header(temp_file);
   
-  uint64_t timestamp = 1234;
+  uint64_t timestamp = 1234;  // NOLINT(build/unsigned)
   constexpr size_t num_channels = 64;
   constexpr size_t num_time_samples = 256;
   std::vector<int16_t> frame_data(num_channels * num_time_samples, 0x42);
@@ -147,7 +147,6 @@ BOOST_AUTO_TEST_CASE(TestValidateFrameView)
 
 BOOST_AUTO_TEST_CASE(TestSetAdcGetAdc)
 {
-  // Create a frame manually (constructor initializes data and adc_words)
   auto frame = std::make_unique<tpglibs::testapp::DUMMY_FRAME_STRUCT>();
   
   // Set values (data is stored as packed uint64_t words)
@@ -163,7 +162,7 @@ BOOST_AUTO_TEST_CASE(TestSetAdcGetAdc)
   BOOST_CHECK_EQUAL(frame->get_adc(3, 2), 420);
   
   // Verify data is stored as packed words (256 * 16 = 4096 words)
-  BOOST_CHECK_EQUAL(frame->data.size(), 256 * 16);
+  BOOST_CHECK_EQUAL(frame->adc_words.storage.size(), 256 * 16);
 }
 
 BOOST_AUTO_TEST_CASE(TestTPGeneratorCompatibility)
@@ -181,15 +180,18 @@ BOOST_AUTO_TEST_CASE(TestTPGeneratorCompatibility)
   BOOST_CHECK_EQUAL(tpglibs::testapp::DUMMY_FRAME_STRUCT::s_adc_max_value, 0x3FFF);
   BOOST_CHECK_EQUAL(tpglibs::testapp::DUMMY_FRAME_STRUCT::s_adc_min_value, 0);
   
-  // Verify adc_words pointer is valid
-  BOOST_CHECK(frame->adc_words != nullptr);
+  frame->set_adc(0, 1, 42);
+  auto copy = *frame;
+  frame->set_adc(0, 1, 7);
+  BOOST_CHECK_EQUAL(copy.adc_words[1][0], 42);
+  BOOST_CHECK(&copy.adc_words[1][0] == &copy.adc_words.storage[16]);
   
   // Verify get_timestamp method exists
   frame->timestamp = 1234567890;
   BOOST_CHECK_EQUAL(frame->get_timestamp(), 1234567890);
   
   // Verify data storage is correct size (256 * 16 = 4096 words)
-  BOOST_CHECK_EQUAL(frame->data.size(), 4096);
+  BOOST_CHECK_EQUAL(frame->adc_words.storage.size(), 4096);
 }
 
 BOOST_AUTO_TEST_CASE(TestAdcValueClamping)
@@ -264,7 +266,7 @@ BOOST_AUTO_TEST_CASE(TestCreateFrameHighValues)
   
   write_file_header(temp_file);
   
-  uint64_t timestamp = 1234;
+  uint64_t timestamp = 1234;  // NOLINT(build/unsigned)
   constexpr size_t num_channels = 64;
   constexpr size_t num_time_samples = 256;
   std::vector<int16_t> frame_data(num_channels * num_time_samples);
@@ -277,7 +279,7 @@ BOOST_AUTO_TEST_CASE(TestCreateFrameHighValues)
       } else if (c == 1) {
         frame_data[t * num_channels + c] = 16383;  // Valid max
       } else if (c == 2) {
-        frame_data[t * num_channels + c] = 0;  // Valid min
+        frame_data[t * num_channels + c] = -1;
       } else {
         frame_data[t * num_channels + c] = 1000;  // Valid mid-range
       }
@@ -299,7 +301,7 @@ BOOST_AUTO_TEST_CASE(TestCreateFrameHighValues)
   const int16_t max_value = tpglibs::testapp::DUMMY_FRAME_STRUCT::s_adc_max_value;
   BOOST_CHECK_EQUAL(frame->get_adc(0, 0), max_value);  // Clamped from 20000
   BOOST_CHECK_EQUAL(frame->get_adc(1, 0), max_value);  // Unchanged (valid)
-  BOOST_CHECK_EQUAL(frame->get_adc(2, 0), 0);          // Unchanged (valid)
+  BOOST_CHECK_EQUAL(frame->get_adc(2, 0), 0);          // Clamped from -1
   BOOST_CHECK_EQUAL(frame->get_adc(3, 0), 1000);       // Unchanged (valid)
   
   // Clean up

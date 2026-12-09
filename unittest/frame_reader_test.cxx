@@ -18,6 +18,8 @@
 #include <cstring>
 
 using tpglibs::unittest::write_file_header;
+using tpglibs::unittest::write_value;
+using tpglibs::unittest::write_values;
 using tpglibs::unittest::write_frame;
 
 BOOST_AUTO_TEST_SUITE(FrameReaderTest)
@@ -30,10 +32,10 @@ BOOST_AUTO_TEST_CASE(TestReadSingleFrame)
   
   write_file_header(temp_file);
   
-  uint64_t timestamp = 1234567890;
+  uint64_t timestamp = 1234567890;  // NOLINT(build/unsigned)
   // Fixed frame size: 64 channels × 256 time samples × 2 bytes = 32,768 bytes
   constexpr size_t frame_data_size = 64 * 256 * sizeof(int16_t);
-  std::vector<uint8_t> frame_data(frame_data_size, 0x42);
+  std::vector<uint8_t> frame_data(frame_data_size, 0x42);  // NOLINT(build/unsigned)
   write_frame(temp_file, timestamp, frame_data);
   
   temp_file.close();
@@ -48,7 +50,7 @@ BOOST_AUTO_TEST_CASE(TestReadSingleFrame)
   BOOST_CHECK_EQUAL(frame.bytes.size(), 8 + frame_data_size);  // header + data
   
   // Verify header content
-  uint64_t read_timestamp;
+  uint64_t read_timestamp;  // NOLINT(build/unsigned)
   std::memcpy(&read_timestamp, frame.header(), sizeof(read_timestamp));
   BOOST_CHECK_EQUAL(read_timestamp, timestamp);
   
@@ -79,8 +81,8 @@ BOOST_AUTO_TEST_CASE(TestReadMultipleFrames)
   // Write 3 frames
   constexpr size_t frame_data_size = 64 * 256 * sizeof(int16_t);
   for (int i = 0; i < 3; ++i) {
-    uint64_t timestamp = 1000 + i;
-    std::vector<uint8_t> frame_data(frame_data_size, static_cast<uint8_t>(i));  // Different data per frame
+    uint64_t timestamp = 1000 + i;  // NOLINT(build/unsigned)
+    std::vector<uint8_t> frame_data(frame_data_size, static_cast<uint8_t>(i));  // Different data per frame  // NOLINT(build/unsigned)
     write_frame(temp_file, timestamp, frame_data);
   }
   
@@ -94,13 +96,13 @@ BOOST_AUTO_TEST_CASE(TestReadMultipleFrames)
     BOOST_CHECK(status == tpglibs::testapp::FrameReadStatus::kOk);
     BOOST_CHECK(frame.is_valid());
     
-    uint64_t read_timestamp;
+    uint64_t read_timestamp;  // NOLINT(build/unsigned)
     std::memcpy(&read_timestamp, frame.header(), sizeof(read_timestamp));
     BOOST_CHECK_EQUAL(read_timestamp, 1000 + i);
     
     // Verify data is all the same value (i)
     for (size_t j = 0; j < frame_data_size; ++j) {
-      BOOST_CHECK_EQUAL(frame.data()[j], static_cast<uint8_t>(i));
+      BOOST_CHECK_EQUAL(frame.data()[j], static_cast<uint8_t>(i));  // NOLINT(build/unsigned)
     }
   }
   
@@ -145,12 +147,12 @@ BOOST_AUTO_TEST_CASE(TestErrorIncompleteFrame)
   write_file_header(temp_file);
   
   // Write frame header but only partial data
-  uint64_t timestamp = 1234;
-  temp_file.write(reinterpret_cast<const char*>(&timestamp), sizeof(timestamp));
+  uint64_t timestamp = 1234;  // NOLINT(build/unsigned)
+  write_value(temp_file, timestamp);
   // Write only partial data instead of expected 32,768 bytes
   constexpr size_t expected_data_size = 64 * 256 * sizeof(int16_t);
-  std::vector<uint8_t> partial_data(expected_data_size / 2, 0xAA);  // Half the expected size
-  temp_file.write(reinterpret_cast<const char*>(partial_data.data()), partial_data.size());
+  const std::vector<uint8_t> partial_data(expected_data_size / 2, 0xAA);  // Half the expected size  // NOLINT(build/unsigned)
+  write_values(temp_file, std::span{ partial_data });
   
   temp_file.close();
   
@@ -174,8 +176,8 @@ BOOST_AUTO_TEST_CASE(TestErrorPartialFrameHeader)
   write_file_header(temp_file);
   
   // Write only partial frame header (4 bytes instead of 8)
-  uint32_t partial_timestamp = 1234;
-  temp_file.write(reinterpret_cast<const char*>(&partial_timestamp), sizeof(partial_timestamp));
+  uint32_t partial_timestamp = 1234;  // NOLINT(build/unsigned)
+  write_value(temp_file, partial_timestamp);
   // Missing the remaining 4 bytes of the timestamp - file ends here
   
   temp_file.close();
@@ -199,12 +201,12 @@ BOOST_AUTO_TEST_CASE(TestErrorInvalidHeader)
   std::string temp_filename = "/tmp/test_frame_invalid_magic.bin";
   std::ofstream temp_file(temp_filename, std::ios::binary);
   
-  uint32_t bad_magic = 0xDEADBEEF;  // Invalid magic
-  uint32_t version = 0x010004;
-  uint32_t reserved = 0x00000000;
-  temp_file.write(reinterpret_cast<const char*>(&bad_magic), sizeof(bad_magic));
-  temp_file.write(reinterpret_cast<const char*>(&version), sizeof(version));
-  temp_file.write(reinterpret_cast<const char*>(&reserved), sizeof(reserved));
+  uint32_t bad_magic = 0xDEADBEEF;  // Invalid magic  // NOLINT(build/unsigned)
+  uint32_t version = 0x010004;  // NOLINT(build/unsigned)
+  uint32_t reserved = 0x00000000;  // NOLINT(build/unsigned)
+  write_value(temp_file, bad_magic);
+  write_value(temp_file, version);
+  write_value(temp_file, reserved);
   
   temp_file.close();
   
@@ -224,12 +226,12 @@ BOOST_AUTO_TEST_CASE(TestErrorInvalidVersion)
   std::string temp_filename = "/tmp/test_frame_invalid_version.bin";
   std::ofstream temp_file(temp_filename, std::ios::binary);
   
-  uint32_t magic = 0x54504754;  // Valid magic
-  uint32_t bad_version = 0x99999999;  // Invalid version
-  uint32_t reserved = 0x00000000;
-  temp_file.write(reinterpret_cast<const char*>(&magic), sizeof(magic));
-  temp_file.write(reinterpret_cast<const char*>(&bad_version), sizeof(bad_version));
-  temp_file.write(reinterpret_cast<const char*>(&reserved), sizeof(reserved));
+  uint32_t magic = 0x54504754;  // Valid magic  // NOLINT(build/unsigned)
+  uint32_t bad_version = 0x99999999;  // Invalid version  // NOLINT(build/unsigned)
+  uint32_t reserved = 0x00000000;  // NOLINT(build/unsigned)
+  write_value(temp_file, magic);
+  write_value(temp_file, bad_version);
+  write_value(temp_file, reserved);
   
   temp_file.close();
   
@@ -254,8 +256,8 @@ BOOST_AUTO_TEST_CASE(TestReset)
   // Write 2 frames
   constexpr size_t frame_data_size = 64 * 256 * sizeof(int16_t);
   for (int i = 0; i < 2; ++i) {
-    uint64_t timestamp = 100 + i;
-    std::vector<uint8_t> frame_data(frame_data_size, static_cast<uint8_t>(i));
+    uint64_t timestamp = 100 + i;  // NOLINT(build/unsigned)
+    std::vector<uint8_t> frame_data(frame_data_size, static_cast<uint8_t>(i));  // NOLINT(build/unsigned)
     write_frame(temp_file, timestamp, frame_data);
   }
   
@@ -267,7 +269,7 @@ BOOST_AUTO_TEST_CASE(TestReset)
   auto [status1, frame1] = reader.next_frame();
   BOOST_CHECK(status1 == tpglibs::testapp::FrameReadStatus::kOk);
   
-  uint64_t read_timestamp1;
+  uint64_t read_timestamp1;  // NOLINT(build/unsigned)
   std::memcpy(&read_timestamp1, frame1.header(), sizeof(read_timestamp1));
   BOOST_CHECK_EQUAL(read_timestamp1, 100);
   
@@ -277,7 +279,7 @@ BOOST_AUTO_TEST_CASE(TestReset)
   auto [status2, frame2] = reader.next_frame();
   BOOST_CHECK(status2 == tpglibs::testapp::FrameReadStatus::kOk);
   
-  uint64_t read_timestamp2;
+  uint64_t read_timestamp2;  // NOLINT(build/unsigned)
   std::memcpy(&read_timestamp2, frame2.header(), sizeof(read_timestamp2));
   BOOST_CHECK_EQUAL(read_timestamp2, 100);  // Should read first frame again
   

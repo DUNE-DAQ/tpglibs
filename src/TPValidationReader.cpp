@@ -6,12 +6,11 @@
  * received with this code.
  */
 
+#include "BinaryRead.hpp"
+
 #include "tpglibs/testapp/tp/TPValidationReader.hpp"
 #include <fstream>
-#include <cstring>
 #include <stdexcept>
-#include <climits>
-#include <limits>
 #include <string>
 
 namespace tpglibs {
@@ -44,14 +43,13 @@ bool TPValidationReader::validate_file_header(std::ifstream& file, std::string& 
 void TPValidationReader::build_index(std::ifstream& file) {
   const size_t tp_size = sizeof(dunedaq::trgdataformats::TriggerPrimitive);
   
-  // Maximum TPs per frame: 64 channels × 256 time samples / 2 = 8192
-  // This assumes alternating threshold crossings (max TP count scenario)
-  constexpr uint32_t MAX_TPS_PER_FRAME = 8192;
-  
+  // At most 128 completed threshold crossings per channel in 256 samples.
+  constexpr std::size_t max_tps_per_frame = 64 * (256 / 2);
+
   while (file.good()) {
     // Read frame index
-    uint32_t frame_index;
-    file.read(reinterpret_cast<char*>(&frame_index), s_FRAME_INDEX_SIZE);
+    uint32_t frame_index;  // NOLINT(build/unsigned)
+    read_binary(file, std::span{ &frame_index, 1 });
     
     // Check if read was successful
     if (!file.good() || file.gcount() != s_FRAME_INDEX_SIZE) {
@@ -66,8 +64,8 @@ void TPValidationReader::build_index(std::ifstream& file) {
     }
     
     // Read TP count
-    uint32_t num_tps;
-    file.read(reinterpret_cast<char*>(&num_tps), s_TP_COUNT_SIZE);
+    uint32_t num_tps;  // NOLINT(build/unsigned)
+    read_binary(file, std::span{ &num_tps, 1 });
     
     if (!file.good() || file.gcount() != s_TP_COUNT_SIZE) {
       // Incomplete record - stop reading
@@ -75,17 +73,9 @@ void TPValidationReader::build_index(std::ifstream& file) {
     }
     
     // Validate num_tps to prevent DoS and integer overflow
-    if (num_tps > MAX_TPS_PER_FRAME) {
+    if (num_tps > max_tps_per_frame) {
       // Skip this record - invalid num_tps (likely corrupted file)
       // Don't throw to allow reading other valid records if any
-      break;
-    }
-    
-    // Check for integer overflow in expected_bytes calculation
-    // If num_tps * tp_size would overflow size_t, skip this record
-    const size_t max_safe_tps = std::numeric_limits<size_t>::max() / tp_size;
-    if (num_tps > max_safe_tps) {
-      // Would overflow - skip this record
       break;
     }
     
@@ -99,7 +89,7 @@ void TPValidationReader::build_index(std::ifstream& file) {
     }
     
     const size_t expected_bytes = num_tps * tp_size;
-    file.read(reinterpret_cast<char*>(tps.data()), expected_bytes);
+    read_binary(file, std::span{ tps });
     
     // Check if read was successful
     if (!file.good() || file.gcount() != static_cast<std::streamsize>(expected_bytes)) {
@@ -113,7 +103,7 @@ void TPValidationReader::build_index(std::ifstream& file) {
 }
 
 std::vector<dunedaq::trgdataformats::TriggerPrimitive> 
-TPValidationReader::get_tps_for_frame(uint32_t frame_index) const {
+TPValidationReader::get_tps_for_frame(uint32_t frame_index) const {  // NOLINT(build/unsigned)
   auto it = m_index.find(frame_index);
   if (it != m_index.end()) {
     return it->second;  // Return copy of TPs
@@ -121,8 +111,8 @@ TPValidationReader::get_tps_for_frame(uint32_t frame_index) const {
   return std::vector<dunedaq::trgdataformats::TriggerPrimitive>();  // Empty vector if not found
 }
 
-std::vector<uint32_t> TPValidationReader::get_validation_frames() const {
-  std::vector<uint32_t> frames;
+std::vector<uint32_t> TPValidationReader::get_validation_frames() const {  // NOLINT(build/unsigned)
+  std::vector<uint32_t> frames;  // NOLINT(build/unsigned)
   frames.reserve(m_index.size());
   for (const auto& pair : m_index) {
     frames.push_back(pair.first);
@@ -130,7 +120,7 @@ std::vector<uint32_t> TPValidationReader::get_validation_frames() const {
   return frames;
 }
 
-bool TPValidationReader::has_frame(uint32_t frame_index) const {
+bool TPValidationReader::has_frame(uint32_t frame_index) const {  // NOLINT(build/unsigned)
   return m_index.find(frame_index) != m_index.end();
 }
 

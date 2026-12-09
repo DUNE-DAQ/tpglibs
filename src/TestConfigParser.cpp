@@ -187,11 +187,11 @@ bool TestConfigParser::parse_tpgenerator_config(const nlohmann::json& config,
           return false;
         }
         int64_t int_val = val.get<int64_t>();
-        if (int_val < 0 || int_val > std::numeric_limits<uint16_t>::max()) {
+        if (int_val < 0 || int_val > std::numeric_limits<uint16_t>::max()) {  // NOLINT(build/unsigned)
           error = "test_config.sot_minima must contain non-negative integers within uint16_t range";
           return false;
         }
-        result.sot_minima.push_back(static_cast<uint16_t>(int_val));
+        result.sot_minima.push_back(static_cast<uint16_t>(int_val));  // NOLINT(build/unsigned)
       }
       if (result.sot_minima.empty()) {
         error = "test_config.sot_minima cannot be empty";
@@ -211,12 +211,11 @@ bool TestConfigParser::parse_tpgenerator_config(const nlohmann::json& config,
           error = "test_config.validation_frames must contain integers";
           return false;
         }
-        int frame_idx = val.get<int>();
-        if (frame_idx < 0) {
-          error = "test_config.validation_frames must contain non-negative integers";
+        if (val < 0 || val > std::numeric_limits<int>::max()) {
+          error = "test_config.validation_frames must contain non-negative integers within int range";
           return false;
         }
-        result.validation_frames.push_back(frame_idx);
+        result.validation_frames.push_back(val.get<int>());
       }
     }
     
@@ -226,17 +225,22 @@ bool TestConfigParser::parse_tpgenerator_config(const nlohmann::json& config,
         error = "test_config.max_frames must be an integer if provided";
         return false;
       }
-      result.max_frames = test_config["max_frames"].get<int>();
-      if (result.max_frames <= 0) {
-        error = "test_config.max_frames must be a positive integer";
+      const auto& max_frames = test_config["max_frames"];
+      if (max_frames <= 0 || max_frames > std::numeric_limits<int>::max()) {
+        error = "test_config.max_frames must be a positive integer within int range";
         return false;
       }
+      result.max_frames = max_frames.get<int>();
     } else {
       // Derive max_frames from validation_frames if available
       if (!result.validation_frames.empty()) {
         int derived_max = 0;
         for (int frame_idx : result.validation_frames) {
           derived_max = std::max(derived_max, frame_idx);
+        }
+        if (derived_max == std::numeric_limits<int>::max()) {
+          error = "Derived max_frames exceeds int range";
+          return false;
         }
         result.max_frames = derived_max + 1;
       }

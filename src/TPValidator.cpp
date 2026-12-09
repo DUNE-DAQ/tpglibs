@@ -127,7 +127,6 @@ std::string TPValidator::compare(
     if (has_mismatch) oss << "; ";
     oss << "samples_to_peak mismatch: expected " << expected.samples_to_peak 
         << ", got " << actual.samples_to_peak;
-    has_mismatch = true;
   }
   
   // Return combined mismatch message or empty string if all fields match

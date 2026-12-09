@@ -6,6 +6,8 @@
  * received with this code.
  */
 
+#include "BinaryRead.hpp"
+
 #include "tpglibs/testapp/common/BinaryFileValidator.hpp"
 #include <cstring>
 #include <string>
@@ -19,7 +21,7 @@ namespace testapp {
 bool BinaryFileValidator::validate_stream(std::istream& stream,
                                           BinaryFileHeader& header,
                                           std::string& error) {
-  stream.read(reinterpret_cast<char*>(&header), sizeof(BinaryFileHeader));
+  read_binary(stream, std::span{ &header, 1 });
   const std::streamsize bytes_read = stream.gcount();
   if (bytes_read != static_cast<std::streamsize>(s_header_size)) {
     error = "Failed to read binary file header (expected " + 
@@ -35,7 +37,7 @@ bool BinaryFileValidator::validate_stream(std::istream& stream,
   return validate_header_fields(header, error);
 }
 
-bool BinaryFileValidator::validate_buffer(const uint8_t* data,
+bool BinaryFileValidator::validate_buffer(const uint8_t* data,  // NOLINT(build/unsigned)
                                           size_t size,
                                           BinaryFileHeader& header,
                                           std::string& error) {

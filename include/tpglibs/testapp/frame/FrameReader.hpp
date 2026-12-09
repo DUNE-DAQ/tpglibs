@@ -39,13 +39,13 @@ enum class FrameReadStatus {
  */
 struct RawFrameView {
   static constexpr size_t k_frame_header_size = 8;
-  std::vector<uint8_t> bytes;  ///< Complete frame: header (8 bytes) + data
+  std::vector<uint8_t> bytes;  ///< Complete frame: header (8 bytes) + data  // NOLINT(build/unsigned)
   
   /**
    * @brief Get pointer to frame header (first 8 bytes)
    * @warning Returns nullptr if frame is invalid (bytes.size() < 8)
    */
-  const uint8_t* header() const { 
+  const uint8_t* header() const {  // NOLINT(build/unsigned)
     return (bytes.size() >= k_frame_header_size) ? bytes.data() : nullptr; 
   }
   
@@ -53,7 +53,7 @@ struct RawFrameView {
    * @brief Get pointer to frame data (bytes after header)
    * @warning Returns nullptr if frame is invalid (bytes.size() < 8)
    */
-  const uint8_t* data() const { 
+  const uint8_t* data() const {  // NOLINT(build/unsigned)
     // simple check to see if content exists after the header
     return (bytes.size() >= k_frame_header_size) ? bytes.data() + k_frame_header_size : nullptr; 
   }
@@ -111,9 +111,8 @@ class FrameReader {
   FrameReader(const FrameReader&) = delete;
   FrameReader& operator=(const FrameReader&) = delete;
   
-  // Movable
-  FrameReader(FrameReader&&) = default;
-  FrameReader& operator=(FrameReader&&) = default;
+  FrameReader(FrameReader&&) = delete;
+  FrameReader& operator=(FrameReader&&) = delete;
   
   /**
    * @brief Read next frame from file
@@ -144,7 +143,7 @@ class FrameReader {
   std::streampos tellg();
 
  private:
-  BinarySignalReader<uint8_t> m_reader;
+  BinarySignalReader<uint8_t> m_reader;  // NOLINT(build/unsigned)
   size_t m_total_frame_size;  // 8 (header) + frame_data_size
   bool m_eof_reached;
   static constexpr size_t FILE_HEADER_SIZE = BinaryFileValidator::s_header_size;

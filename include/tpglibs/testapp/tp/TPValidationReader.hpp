@@ -62,20 +62,20 @@ class TPValidationReader {
    * @return Vector of TriggerPrimitive objects, or empty vector if frame_index not found
    */
   std::vector<dunedaq::trgdataformats::TriggerPrimitive> 
-  get_tps_for_frame(uint32_t frame_index) const;
+  get_tps_for_frame(uint32_t frame_index) const;  // NOLINT(build/unsigned)
   
   /**
    * @brief Get all validation frame indices
    * @return Vector of frame indices that have TPs in the validation file
    */
-  std::vector<uint32_t> get_validation_frames() const;
+  std::vector<uint32_t> get_validation_frames() const;  // NOLINT(build/unsigned)
   
   /**
    * @brief Check if frame index exists in validation file
    * @param frame_index Frame index to check
    * @return true if frame_index has TPs in the validation file
    */
-  bool has_frame(uint32_t frame_index) const;
+  bool has_frame(uint32_t frame_index) const;  // NOLINT(build/unsigned)
   
   /**
    * @brief Get number of frames in validation file
@@ -85,11 +85,11 @@ class TPValidationReader {
 
  private:
   static constexpr size_t s_FILE_HEADER_SIZE = BinaryFileValidator::s_header_size;
-  static constexpr size_t s_FRAME_INDEX_SIZE = sizeof(uint32_t);
-  static constexpr size_t s_TP_COUNT_SIZE = sizeof(uint32_t);
+  static constexpr size_t s_FRAME_INDEX_SIZE = sizeof(uint32_t);  // NOLINT(build/unsigned)
+  static constexpr size_t s_TP_COUNT_SIZE = sizeof(uint32_t);  // NOLINT(build/unsigned)
   
   // Index: frame_index -> TPs
-  std::unordered_map<uint32_t, std::vector<dunedaq::trgdataformats::TriggerPrimitive>> m_index;
+  std::unordered_map<uint32_t, std::vector<dunedaq::trgdataformats::TriggerPrimitive>> m_index;  // NOLINT(build/unsigned)
   
   /**
    * @brief Validate file header (magic number and version)

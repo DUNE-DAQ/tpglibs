@@ -19,6 +19,7 @@
 #include <algorithm>
 
 using tpglibs::unittest::write_file_header;
+using tpglibs::unittest::write_value;
 using tpglibs::unittest::write_tp_record;
 using tpglibs::unittest::create_test_tp;
 
@@ -169,12 +170,12 @@ BOOST_AUTO_TEST_CASE(TestInvalidFileHeader)
   std::string temp_filename = "/tmp/test_tp_reader_invalid_magic.val";
   std::ofstream temp_file(temp_filename, std::ios::binary);
   
-  uint32_t bad_magic = 0xDEADBEEF;
-  uint32_t version = 0x010004;
-  uint32_t reserved = 0x00000000;
-  temp_file.write(reinterpret_cast<const char*>(&bad_magic), sizeof(bad_magic));
-  temp_file.write(reinterpret_cast<const char*>(&version), sizeof(version));
-  temp_file.write(reinterpret_cast<const char*>(&reserved), sizeof(reserved));
+  uint32_t bad_magic = 0xDEADBEEF;  // NOLINT(build/unsigned)
+  uint32_t version = 0x010004;  // NOLINT(build/unsigned)
+  uint32_t reserved = 0x00000000;  // NOLINT(build/unsigned)
+  write_value(temp_file, bad_magic);
+  write_value(temp_file, version);
+  write_value(temp_file, reserved);
   
   temp_file.close();
   
@@ -194,12 +195,12 @@ BOOST_AUTO_TEST_CASE(TestInvalidVersion)
   std::string temp_filename = "/tmp/test_tp_reader_invalid_version.val";
   std::ofstream temp_file(temp_filename, std::ios::binary);
   
-  uint32_t magic = 0x54504754;
-  uint32_t bad_version = 0x99999999;
-  uint32_t reserved = 0x00000000;
-  temp_file.write(reinterpret_cast<const char*>(&magic), sizeof(magic));
-  temp_file.write(reinterpret_cast<const char*>(&bad_version), sizeof(bad_version));
-  temp_file.write(reinterpret_cast<const char*>(&reserved), sizeof(reserved));
+  uint32_t magic = 0x54504754;  // NOLINT(build/unsigned)
+  uint32_t bad_version = 0x99999999;  // NOLINT(build/unsigned)
+  uint32_t reserved = 0x00000000;  // NOLINT(build/unsigned)
+  write_value(temp_file, magic);
+  write_value(temp_file, bad_version);
+  write_value(temp_file, reserved);
   
   temp_file.close();
   
@@ -270,7 +271,8 @@ BOOST_AUTO_TEST_CASE(TestLargeNumberOfTPs)
   // Write frame with 100 TPs
   std::vector<dunedaq::trgdataformats::TriggerPrimitive> tps;
   for (int i = 0; i < 100; ++i) {
-    tps.push_back(create_test_tp(1000 + i * 10, i, 100 + i, 2 + i % 5));
+    const auto adc_peak = static_cast<int16_t>(100 + i);
+    tps.push_back(create_test_tp(1000 + i * 10, i, adc_peak, 2 + i % 5));
   }
   
   write_tp_record(temp_file, 0, tps);
