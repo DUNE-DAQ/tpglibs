@@ -16,6 +16,7 @@
 #include <cstddef>
 #include <memory>
 #include <array>
+#include <span>
 
 namespace tpglibs {
 namespace testapp {
@@ -49,8 +50,8 @@ struct DUMMY_FRAME_STRUCT {
   struct ADCWords {
     std::array<word_t, s_time_samples_per_frame * s_words_per_time_sample> storage{};
 
-    const word_t* operator[](std::size_t sample) const {
-      return &storage[sample * s_words_per_time_sample];
+    std::span<const word_t> operator[](std::size_t sample) const {
+      return std::span{ storage }.subspan(sample * s_words_per_time_sample, s_words_per_time_sample);
     }
   };
   ADCWords adc_words;

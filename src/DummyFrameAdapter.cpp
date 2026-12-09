@@ -41,7 +41,7 @@ int16_t DUMMY_FRAME_STRUCT::get_adc(size_t channel, size_t time_sample) const {
   const auto word_index = channel / 4;
   const auto channel_in_word = channel % 4;
   const size_t word_offset = time_sample * s_words_per_time_sample + word_index;
-  const uint16_t value_bits = static_cast<uint16_t>((adc_words.storage[word_offset] >> (channel_in_word * 16)) & 0xFFFF);  // NOLINT(build/unsigned)
+  const auto value_bits = static_cast<uint16_t>((adc_words.storage.at(word_offset) >> (channel_in_word * 16)) & 0xFFFF);  // NOLINT(build/unsigned)
   return static_cast<int16_t>(value_bits);
 }
 
@@ -59,7 +59,7 @@ void DUMMY_FRAME_STRUCT::set_adc(size_t channel, size_t time_sample, int16_t val
   const auto word_index = channel / 4;
   const auto channel_in_word = channel % 4;
   const size_t word_offset = time_sample * s_words_per_time_sample + word_index;
-  uint64_t& packed_word = adc_words.storage[word_offset];  // NOLINT(build/unsigned)
+  uint64_t& packed_word = adc_words.storage.at(word_offset);  // NOLINT(build/unsigned)
   
   const uint64_t mask = ~(static_cast<uint64_t>(0xFFFF) << (channel_in_word * 16));  // NOLINT(build/unsigned)
   packed_word = (packed_word & mask) | (static_cast<uint64_t>(static_cast<uint16_t>(clamped_value)) << (channel_in_word * 16));  // NOLINT(build/unsigned)
@@ -90,7 +90,7 @@ DummyFrameAdapter::create_frame(const RawFrameView& frame_view) {
         const int channel = w * 4 + i;
         if (channel < DUMMY_FRAME_STRUCT::s_num_channels) {
           const auto sample_index = t * DUMMY_FRAME_STRUCT::s_num_channels + channel;
-          int16_t adc_value;
+          int16_t adc_value{};
           std::memcpy(&adc_value, &payload[sample_index * sizeof(adc_value)], sizeof(adc_value));
           const int16_t clamped_value = DUMMY_FRAME_STRUCT::clamp_adc_value(adc_value);
           
@@ -104,7 +104,7 @@ DummyFrameAdapter::create_frame(const RawFrameView& frame_view) {
           packed_word |= (static_cast<uint64_t>(static_cast<uint16_t>(clamped_value)) << (i * 16));  // NOLINT(build/unsigned)
         }
       }
-      frame->adc_words.storage[t * words_per_ts + w] = packed_word;
+      frame->adc_words.storage.at(t * words_per_ts + w) = packed_word;
     }
   }
   

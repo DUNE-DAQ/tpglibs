@@ -20,7 +20,7 @@ void
 read_binary(std::istream& stream, std::span<T> values)
 {
   static_assert(std::is_trivially_copyable_v<T>);
-  stream.read(reinterpret_cast<char*>(values.data()), static_cast<std::streamsize>(values.size_bytes())); // NOLINT(runtime/castint,cppcoreguidelines-pro-type-reinterpret-cast)
+  stream.read(reinterpret_cast<char*>(values.data()), static_cast<std::streamsize>(values.size_bytes())); // NOLINT
 }
 
 } // namespace tpglibs::testapp

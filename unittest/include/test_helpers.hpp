@@ -26,7 +26,7 @@ namespace unittest {
 template<class T>
 void write_values(std::ostream& stream, std::span<const T> values) {
   static_assert(std::is_trivially_copyable_v<T>);
-  stream.write(reinterpret_cast<const char*>(values.data()), static_cast<std::streamsize>(values.size_bytes())); // NOLINT(runtime/castint,cppcoreguidelines-pro-type-reinterpret-cast)
+  stream.write(reinterpret_cast<const char*>(values.data()), static_cast<std::streamsize>(values.size_bytes())); // NOLINT
 }
 
 template<class T>
